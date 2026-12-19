@@ -1,0 +1,1545 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AlphaSelect 500 | Fortune 500 High-Growth Stock Selector</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- Chart.js via CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+          },
+          colors: {
+            slate: {
+              950: '#060a14',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', system-ui, sans-serif;
+      background-color: #060a14;
+      color: #f1f5f9;
+    }
+    /* Custom subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+    /* Smooth slide-over animation */
+    .drawer-enter {
+      animation: slideInRight 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes slideInRight {
+      from { transform: translateX(100%); opacity: 0.6; }
+      to { transform: translateX(0); opacity: 1; }
+    }
+    .fade-in {
+      animation: fadeIn 0.2s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    /* Hide number input arrows */
+    input[type=number]::-webkit-inner-spin-button,
+    input[type=number]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-indigo-500/30 selection:text-indigo-200">
+
+  <!-- Top Disclaimer Banner -->
+  <div class="bg-slate-900/90 border-b border-slate-800/80 px-4 py-2 text-center text-xs text-slate-400">
+    <span class="inline-flex items-center gap-1.5">
+      <svg class="w-3.5 h-3.5 text-amber-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+      </svg>
+      <span><strong class="text-slate-300">Illustrative Data Notice:</strong> All stock prices, fundamentals, growth scores, and buy/sell targets are educational estimates for demonstration purposes only — not financial advice.</span>
+    </span>
+  </div>
+
+  <!-- Top Navigation Bar -->
+  <header class="sticky top-0 z-30 bg-slate-950/85 backdrop-blur-md border-b border-slate-800/80">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+      <!-- Brand -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('dashboard')">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
+          <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-base sm:text-lg font-bold tracking-tight text-white leading-none">AlphaSelect <span class="text-indigo-400">500</span></h1>
+          <p class="text-[11px] text-slate-400 font-medium hidden sm:block">US Fortune 500 High-Growth Terminal</p>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <nav class="flex items-center gap-1 sm:gap-2 bg-slate-900/90 p-1 rounded-xl border border-slate-800">
+        <button id="nav-dashboard" onclick="switchTab('dashboard')" class="nav-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all bg-indigo-600 text-white shadow-sm">
+          Dashboard
+        </button>
+        <button id="nav-watchlist" onclick="switchTab('watchlist')" class="nav-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white flex items-center gap-1.5">
+          <span>Watchlist</span>
+          <span id="watchlist-badge" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold rounded-full bg-slate-800 text-slate-300">0</span>
+        </button>
+        <button id="nav-compare" onclick="switchTab('compare')" class="nav-btn px-3 sm:px-4 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all text-slate-400 hover:text-white flex items-center gap-1.5">
+          <span>Compare</span>
+          <span id="compare-badge" class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold rounded-full bg-slate-800 text-slate-300">0</span>
+        </button>
+      </nav>
+
+      <!-- Risk Profile Indicator -->
+      <div class="hidden md:flex items-center gap-2.5 bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5">
+        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+        <div class="text-xs leading-tight">
+          <span class="text-slate-400 block text-[10px] uppercase tracking-wider font-semibold">Strategy Mode</span>
+          <span id="risk-profile-label" class="text-slate-200 font-semibold">Growth • Balanced</span>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+
+    <!-- Toast Notification -->
+    <div id="toast" class="fixed bottom-5 right-5 z-50 hidden transform transition-all duration-300">
+      <div class="bg-slate-900 border border-slate-700 text-slate-100 px-4 py-3 rounded-xl shadow-2xl flex items-center gap-2.5 text-sm font-medium">
+        <span id="toast-icon" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+        <span id="toast-message">Action completed</span>
+      </div>
+    </div>
+
+    <!-- ==================== VIEW 1: DASHBOARD ==================== -->
+    <section id="view-dashboard" class="space-y-6 fade-in">
+      <!-- KPI Strip -->
+      <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 hover:border-slate-700 transition-colors">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-400 mb-2">
+            <span>Pre-Selected Picks</span>
+            <span class="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"/></svg>
+            </span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-bold text-white" id="kpi-count">10</div>
+          <p class="text-xs text-slate-400 mt-1">Fortune 500 leaders</p>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 hover:border-slate-700 transition-colors">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-400 mb-2">
+            <span>Avg. Projected Upside</span>
+            <span class="p-1.5 rounded-lg bg-emerald-500/10 text-emerald-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"/></svg>
+            </span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-bold text-emerald-400" id="kpi-upside">--%</div>
+          <p class="text-xs text-slate-400 mt-1">12-month target horizon</p>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 hover:border-slate-700 transition-colors">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-400 mb-2">
+            <span>Avg. Growth Score</span>
+            <span class="p-1.5 rounded-lg bg-indigo-500/10 text-indigo-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            </span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-bold text-white" id="kpi-score">--<span class="text-base text-slate-500 font-medium">/100</span></div>
+          <p class="text-xs text-slate-400 mt-1">Composite alpha rating</p>
+        </div>
+
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 hover:border-slate-700 transition-colors">
+          <div class="flex items-center justify-between text-xs font-medium text-slate-400 mb-2">
+            <span>Top Sector</span>
+            <span class="p-1.5 rounded-lg bg-amber-500/10 text-amber-400">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+            </span>
+          </div>
+          <div class="text-2xl sm:text-3xl font-bold text-white" id="kpi-sector">Technology</div>
+          <p class="text-xs text-slate-400 mt-1">Highest growth concentration</p>
+        </div>
+      </div>
+
+      <!-- Filters & Controls Toolbar -->
+      <div class="bg-slate-900 border border-slate-800 rounded-2xl p-4 space-y-4">
+        <div class="flex flex-col lg:flex-row gap-3 justify-between">
+          <!-- Search Bar -->
+          <div class="relative flex-1 max-w-md">
+            <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+            </svg>
+            <input
+              id="search-input"
+              type="text"
+              placeholder="Search ticker or company (e.g., NVDA, Microsoft)..."
+              class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl pl-10 pr-4 py-2.5 text-sm text-white placeholder-slate-500 outline-none transition-colors"
+            />
+          </div>
+
+          <!-- Dropdowns -->
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-2.5">
+            <div class="flex items-center gap-2 flex-1 sm:flex-initial">
+              <label for="risk-filter" class="text-xs text-slate-400 whitespace-nowrap font-medium">Risk:</label>
+              <select id="risk-filter" class="w-full sm:w-auto bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 outline-none cursor-pointer">
+                <option value="All">All Levels</option>
+                <option value="Low-Moderate">Low-Moderate</option>
+                <option value="Moderate">Moderate</option>
+                <option value="High">High</option>
+              </select>
+            </div>
+
+            <div class="flex items-center gap-2 flex-1 sm:flex-initial">
+              <label for="sort-select" class="text-xs text-slate-400 whitespace-nowrap font-medium">Sort:</label>
+              <select id="sort-select" class="w-full sm:w-auto bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-3 py-2 text-xs sm:text-sm text-slate-200 outline-none cursor-pointer">
+                <option value="growthScore">Growth Score (High → Low)</option>
+                <option value="upside">Projected Upside %</option>
+                <option value="marketCap">Market Cap</option>
+                <option value="pe">P/E Ratio (Low → High)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- Sector Pills -->
+        <div class="flex flex-wrap items-center gap-2" id="sector-pills">
+          <button data-sector="All" class="sector-pill active px-3.5 py-1.5 rounded-full text-xs font-medium transition-all bg-indigo-600 text-white border border-indigo-500">All Sectors</button>
+          <button data-sector="Technology" class="sector-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition-all bg-slate-950 text-slate-400 hover:text-white border border-slate-800 hover:border-slate-700">Technology</button>
+          <button data-sector="Semiconductors" class="sector-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition-all bg-slate-950 text-slate-400 hover:text-white border border-slate-800 hover:border-slate-700">Semiconductors</button>
+          <button data-sector="Healthcare" class="sector-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition-all bg-slate-950 text-slate-400 hover:text-white border border-slate-800 hover:border-slate-700">Healthcare</button>
+          <button data-sector="Consumer" class="sector-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition-all bg-slate-950 text-slate-400 hover:text-white border border-slate-800 hover:border-slate-700">Consumer</button>
+          <button data-sector="Financials" class="sector-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition-all bg-slate-950 text-slate-400 hover:text-white border border-slate-800 hover:border-slate-700">Financials</button>
+        </div>
+      </div>
+
+      <!-- Desktop Table View -->
+      <div class="hidden lg:block bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden shadow-xl">
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="border-b border-slate-800 bg-slate-950/60 text-[11px] uppercase tracking-wider text-slate-400 font-semibold">
+                <th class="py-3.5 pl-5 pr-2">Stock</th>
+                <th class="py-3.5 px-3">Sector / F500</th>
+                <th class="py-3.5 px-3 text-right">Current Price</th>
+                <th class="py-3.5 px-3">Growth Score</th>
+                <th class="py-3.5 px-3 text-right">Rec. Buy</th>
+                <th class="py-3.5 px-3 text-right">Target Sell</th>
+                <th class="py-3.5 px-3 text-right">Upside %</th>
+                <th class="py-3.5 px-3">Risk</th>
+                <th class="py-3.5 pl-3 pr-5 text-right">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="stocks-table-body" class="divide-y divide-slate-800/70 text-sm">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Mobile/Tablet Card Grid View -->
+      <div id="stocks-card-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4 lg:hidden">
+        <!-- Populated by JS -->
+      </div>
+
+      <!-- Empty State -->
+      <div id="dashboard-empty" class="hidden bg-slate-900 border border-slate-800 rounded-2xl p-12 text-center">
+        <svg class="w-10 h-10 text-slate-600 mx-auto mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+        <h3 class="text-white font-semibold text-base">No matching stocks found</h3>
+        <p class="text-slate-400 text-sm mt-1">Try clearing your search or selecting a different sector or risk level.</p>
+        <button onclick="resetFilters()" class="mt-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition-colors">Reset Filters</button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: WATCHLIST ==================== -->
+    <section id="view-watchlist" class="hidden space-y-6 fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-white">Your Watchlist</h2>
+          <p class="text-sm text-slate-400 mt-0.5">Saved Fortune 500 picks with custom buy & sell alert targets stored locally in your browser.</p>
+        </div>
+        <button onclick="switchTab('dashboard')" class="self-start sm:self-auto px-4 py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-slate-700 text-xs font-semibold text-slate-200 transition-colors">
+          ← Back to Screener
+        </button>
+      </div>
+
+      <div id="watchlist-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Populated by JS -->
+      </div>
+
+      <div id="watchlist-empty" class="bg-slate-900 border border-slate-800 rounded-2xl p-12 text-center hidden">
+        <div class="w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center mx-auto mb-3 text-amber-400">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/></svg>
+        </div>
+        <h3 class="text-white font-semibold text-base">Your watchlist is empty</h3>
+        <p class="text-slate-400 text-sm mt-1">Click the star icon on any stock in the Dashboard to track it and set custom price alerts.</p>
+        <button onclick="switchTab('dashboard')" class="mt-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition-colors">Explore Stocks</button>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: COMPARE ==================== -->
+    <section id="view-compare" class="hidden space-y-6 fade-in">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="text-xl sm:text-2xl font-bold text-white">Side-by-Side Comparison</h2>
+          <p class="text-sm text-slate-400 mt-0.5">Select up to 3 stocks using the checkboxes on the Dashboard to compare fundamentals and upside side-by-side.</p>
+        </div>
+        <div class="flex items-center gap-2">
+          <button onclick="clearCompare()" class="px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-rose-500/50 text-xs font-semibold text-slate-300 hover:text-rose-400 transition-colors">Clear All</button>
+          <button onclick="switchTab('dashboard')" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition-colors">← Add Stocks</button>
+        </div>
+      </div>
+
+      <div id="compare-content" class="space-y-6 hidden">
+        <!-- Upside Bar Chart -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <h3 class="text-sm font-semibold text-white mb-4">Projected 12-Month Upside Comparison (%)</h3>
+          <div class="h-56 w-full">
+            <canvas id="compare-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Comparison Matrix Table -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse" id="compare-table">
+              <!-- Populated by JS -->
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div id="compare-empty" class="bg-slate-900 border border-slate-800 rounded-2xl p-12 text-center">
+        <div class="w-12 h-12 rounded-2xl bg-slate-800 flex items-center justify-center mx-auto mb-3 text-indigo-400">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+        </div>
+        <h3 class="text-white font-semibold text-base">No stocks selected for comparison</h3>
+        <p class="text-slate-400 text-sm mt-1">Check the compare box on up to 3 stocks in the Dashboard to evaluate them head-to-head.</p>
+        <button onclick="loadDefaultComparison()" class="mt-4 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-white rounded-xl text-xs font-semibold transition-colors">Compare Top 3 Picks (NVDA, MSFT, LLY)</button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== SLIDE-OVER STOCK DETAIL DRAWER ==================== -->
+  <div id="detail-overlay" class="fixed inset-0 z-50 hidden">
+    <!-- Backdrop -->
+    <div class="absolute inset-0 bg-slate-950/75 backdrop-blur-sm transition-opacity" onclick="closeDetail()"></div>
+
+    <!-- Drawer Panel -->
+    <div class="absolute inset-y-0 right-0 w-full max-w-3xl bg-slate-950 border-l border-slate-800 shadow-2xl overflow-y-auto drawer-enter flex flex-col">
+      <!-- Sticky Drawer Header -->
+      <div class="sticky top-0 z-20 bg-slate-950/95 backdrop-blur-md border-b border-slate-800 px-5 sm:px-6 py-4 flex items-center justify-between gap-4">
+        <div class="flex items-center gap-3 min-w-0">
+          <div id="detail-logo" class="w-11 h-11 rounded-xl bg-indigo-500/15 border border-indigo-500/30 flex items-center justify-center font-bold text-indigo-300 text-sm shrink-0">NVDA</div>
+          <div class="min-w-0">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="detail-name" class="text-lg sm:text-xl font-bold text-white truncate">NVIDIA Corporation</h2>
+              <span id="detail-f500" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 border border-slate-700">F500 #15</span>
+            </div>
+            <div class="flex items-center gap-2 text-xs text-slate-400 mt-0.5">
+              <span id="detail-sector">Semiconductors</span>
+              <span>•</span>
+              <span id="detail-risk" class="font-medium">High Risk</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-2 shrink-0">
+          <button id="detail-watchlist-btn" onclick="toggleDetailWatchlist()" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:border-amber-400/50 transition-colors" title="Toggle Watchlist">
+            <svg id="detail-star-icon" class="w-5 h-5 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+            </svg>
+          </button>
+          <button onclick="closeDetail()" class="p-2.5 rounded-xl bg-slate-900 border border-slate-800 hover:bg-slate-800 text-slate-300 transition-colors" title="Close Detail View">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Drawer Body -->
+      <div class="p-5 sm:p-6 space-y-6">
+        <!-- Current Price & Growth Score Banner -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <span class="text-xs font-medium text-slate-400 uppercase tracking-wider">Current Share Price</span>
+            <div class="flex items-baseline gap-3 mt-1">
+              <span id="detail-price" class="text-3xl font-extrabold text-white">$138.40</span>
+              <span id="detail-upside-pill" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/20">+26.4% Target Upside</span>
+            </div>
+          </div>
+          <div class="flex items-center gap-3">
+            <div class="text-right">
+              <span class="text-xs text-slate-400 block">Growth Score</span>
+              <span id="detail-score" class="text-2xl font-bold text-indigo-400">96<span class="text-sm text-slate-500">/100</span></span>
+            </div>
+            <div id="detail-score-ring" class="w-12 h-12 rounded-full border-4 border-indigo-500/30 flex items-center justify-center text-xs font-bold text-white">
+              A+
+            </div>
+          </div>
+        </div>
+
+        <!-- Investment Thesis -->
+        <div class="bg-slate-900/70 border border-slate-800/80 rounded-2xl p-4">
+          <h3 class="text-xs font-semibold uppercase tracking-wider text-indigo-400 mb-1.5">Investment Thesis</h3>
+          <p id="detail-thesis" class="text-sm text-slate-300 leading-relaxed"></p>
+        </div>
+
+        <!-- Basic Facts Grid -->
+        <div>
+          <h3 class="text-sm font-semibold text-white mb-3">Fundamental Facts</h3>
+          <div class="grid grid-cols-2 sm:grid-cols-3 gap-3">
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+              <span class="text-[11px] text-slate-400 block">Market Cap</span>
+              <span id="fact-mcap" class="text-sm font-bold text-white mt-0.5 block">--</span>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+              <span class="text-[11px] text-slate-400 block">P/E Ratio (TTM)</span>
+              <span id="fact-pe" class="text-sm font-bold text-white mt-0.5 block">--</span>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+              <span class="text-[11px] text-slate-400 block">Forward P/E</span>
+              <span id="fact-fpe" class="text-sm font-bold text-white mt-0.5 block">--</span>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+              <span class="text-[11px] text-slate-400 block">Revenue Growth (YoY)</span>
+              <span id="fact-rev" class="text-sm font-bold text-emerald-400 mt-0.5 block">--</span>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+              <span class="text-[11px] text-slate-400 block">EPS Growth (YoY)</span>
+              <span id="fact-eps" class="text-sm font-bold text-emerald-400 mt-0.5 block">--</span>
+            </div>
+            <div class="bg-slate-900 border border-slate-800 rounded-xl p-3.5">
+              <span class="text-[11px] text-slate-400 block">Dividend Yield</span>
+              <span id="fact-div" class="text-sm font-bold text-white mt-0.5 block">--</span>
+            </div>
+          </div>
+
+          <!-- 52-Week Range Bar -->
+          <div class="mt-3 bg-slate-900 border border-slate-800 rounded-xl p-4">
+            <div class="flex justify-between text-xs text-slate-400 mb-2">
+              <span>52-Week Low: <strong id="fact-52low" class="text-slate-200">--</strong></span>
+              <span class="text-[11px] uppercase tracking-wider font-semibold text-slate-500">52-Week Range</span>
+              <span>52-Week High: <strong id="fact-52high" class="text-slate-200">--</strong></span>
+            </div>
+            <div class="relative h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="fact-52bar-fill" class="absolute inset-y-0 left-0 bg-gradient-to-r from-indigo-500 to-emerald-400 rounded-full"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recommended Buy & Sell Price Settings -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-5">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-white">Recommended Buy & Sell Price Ladder</h3>
+            <span id="detail-rr-badge" class="text-xs font-semibold px-2.5 py-1 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">R/R 1 : 2.8</span>
+          </div>
+
+          <!-- Visual Price Ladder -->
+          <div class="pt-5 pb-2 px-2">
+            <div class="relative h-3 rounded-full bg-slate-800">
+              <!-- Stop to Buy zone (Risk) -->
+              <div id="ladder-risk-zone" class="absolute inset-y-0 bg-rose-500/40 rounded-l-full"></div>
+              <!-- Buy to Sell zone (Reward) -->
+              <div id="ladder-reward-zone" class="absolute inset-y-0 bg-emerald-500/40 rounded-r-full"></div>
+              <!-- Current Price Marker -->
+              <div id="ladder-current-marker" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-4 h-4 rounded-full bg-white border-2 border-indigo-500 shadow-lg z-10" title="Current Price">
+                <span class="absolute -top-6 left-1/2 -translate-x-1/2 text-[10px] font-bold text-white bg-indigo-600 px-1.5 py-0.5 rounded whitespace-nowrap">NOW</span>
+              </div>
+              <!-- Buy Marker -->
+              <div id="ladder-buy-marker" class="absolute top-1/2 -translate-y-1/2 -translate-x-1/2 w-2.5 h-5 rounded-sm bg-indigo-400"></div>
+            </div>
+            <div class="flex justify-between text-[11px] mt-3 font-medium">
+              <span class="text-rose-400">Stop-Loss: <strong id="ladder-stop-label">$0</strong></span>
+              <span class="text-indigo-300">Buy Zone: <strong id="ladder-buy-label">$0</strong></span>
+              <span class="text-emerald-400">Target Sell: <strong id="ladder-sell-label">$0</strong></span>
+            </div>
+          </div>
+
+          <!-- Actionable Price Cards -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="bg-slate-950 border border-indigo-500/30 rounded-xl p-3">
+              <span class="text-[11px] text-indigo-300 font-medium block">Exact Buy Entry</span>
+              <span id="card-buy" class="text-base font-bold text-white mt-0.5 block">--</span>
+            </div>
+            <div class="bg-slate-950 border border-emerald-500/30 rounded-xl p-3">
+              <span class="text-[11px] text-emerald-400 font-medium block">Target Sell</span>
+              <span id="card-sell" class="text-base font-bold text-emerald-400 mt-0.5 block">--</span>
+            </div>
+            <div class="bg-slate-950 border border-rose-500/30 rounded-xl p-3">
+              <span class="text-[11px] text-rose-400 font-medium block">Stop-Loss</span>
+              <span id="card-stop" class="text-base font-bold text-rose-400 mt-0.5 block">--</span>
+            </div>
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3">
+              <span class="text-[11px] text-slate-400 font-medium block">Downside Risk</span>
+              <span id="card-risk" class="text-base font-bold text-rose-300 mt-0.5 block">--</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interactive Price & Forecast Chart -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <h3 class="text-sm font-semibold text-white">12-Month Trend & Projected Forecast</h3>
+            <div class="flex items-center gap-3 text-[11px] text-slate-400">
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 bg-indigo-400"></span> History</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 border-t-2 border-dashed border-emerald-400"></span> Forecast</span>
+              <span class="inline-flex items-center gap-1"><span class="w-2.5 h-0.5 bg-rose-400"></span> Stop-Loss</span>
+            </div>
+          </div>
+          <div class="h-64 w-full">
+            <canvas id="detail-chart"></canvas>
+          </div>
+        </div>
+
+        <!-- Position Size & Return Calculator -->
+        <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="text-sm font-semibold text-white">Position Size & Return Calculator</h3>
+            <span class="text-xs text-slate-400">Editable parameters</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div>
+              <label class="text-[11px] text-slate-400 font-medium block mb-1">Investment ($)</label>
+              <input id="calc-amount" type="number" value="10000" min="1" class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+            </div>
+            <div>
+              <label class="text-[11px] text-indigo-300 font-medium block mb-1">Buy Price ($)</label>
+              <input id="calc-buy" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+            </div>
+            <div>
+              <label class="text-[11px] text-emerald-400 font-medium block mb-1">Sell Target ($)</label>
+              <input id="calc-sell" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+            </div>
+            <div>
+              <label class="text-[11px] text-rose-400 font-medium block mb-1">Stop-Loss ($)</label>
+              <input id="calc-stop" type="number" step="0.01" class="w-full bg-slate-950 border border-slate-800 focus:border-rose-500 rounded-xl px-3 py-2 text-sm text-white outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2">
+            <div class="bg-slate-950 border border-slate-800 rounded-xl p-3.5">
+              <span class="text-[11px] text-slate-400 block">Shares Purchased</span>
+              <span id="calc-shares" class="text-lg font-bold text-white mt-0.5 block">--</span>
+            </div>
+            <div class="bg-emerald-500/10 border border-emerald-500/20 rounded-xl p-3.5">
+              <span class="text-[11px] text-emerald-300 block">Potential Profit</span>
+              <span id="calc-profit" class="text-lg font-bold text-emerald-400 mt-0.5 block">--</span>
+            </div>
+            <div class="bg-rose-500/10 border border-rose-500/20 rounded-xl p-3.5">
+              <span class="text-[11px] text-rose-300 block">Max Downside Risk</span>
+              <span id="calc-loss" class="text-lg font-bold text-rose-400 mt-0.5 block">--</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Script -->
+  <script>
+    // =========================================================================
+    // 1. ILLUSTRATIVE FORTUNE 500 STOCK DATASET
+    // =========================================================================
+    const STOCKS = [
+      {
+        ticker: "NVDA",
+        name: "NVIDIA Corporation",
+        sector: "Semiconductors",
+        f500: 15,
+        price: 138.40,
+        growthScore: 96,
+        buyPrice: 130.00,
+        sellPrice: 175.00,
+        stopLoss: 114.00,
+        risk: "High",
+        marketCap: 3390, // in $B
+        marketCapLabel: "$3.39T",
+        pe: 48.2,
+        forwardPe: 31.5,
+        revGrowth: "+94.2%",
+        epsGrowth: "+103.5%",
+        dividendYield: "0.03%",
+        low52: 68.50,
+        high52: 152.89,
+        thesis: "Dominant global supplier of AI data-center GPUs with unmatched CUDA software lock-in and surging hyperscaler demand. Rapid Blackwell architecture ramp supports industry-leading revenue and margin expansion.",
+        history: [72, 79, 88, 84, 96, 108, 121, 118, 126, 134, 131, 138.4]
+      },
+      {
+        ticker: "MSFT",
+        name: "Microsoft Corporation",
+        sector: "Technology",
+        f500: 13,
+        price: 428.50,
+        growthScore: 91,
+        buyPrice: 412.00,
+        sellPrice: 510.00,
+        stopLoss: 382.00,
+        risk: "Low-Moderate",
+        marketCap: 3180,
+        marketCapLabel: "$3.18T",
+        pe: 34.1,
+        forwardPe: 28.4,
+        revGrowth: "+16.0%",
+        epsGrowth: "+18.2%",
+        dividendYield: "0.78%",
+        low52: 366.50,
+        high52: 468.35,
+        thesis: "Enterprise cloud powerhouse benefiting from Azure AI infrastructure adoption and Copilot monetization across Microsoft 365. Exceptional free cash flow and fortress balance sheet reduce downside volatility.",
+        history: [375, 389, 405, 412, 408, 422, 445, 430, 418, 425, 421, 428.5]
+      },
+      {
+        ticker: "AMZN",
+        name: "Amazon.com, Inc.",
+        sector: "Consumer",
+        f500: 2,
+        price: 208.15,
+        growthScore: 89,
+        buyPrice: 196.00,
+        sellPrice: 255.00,
+        stopLoss: 178.00,
+        risk: "Moderate",
+        marketCap: 2190,
+        marketCapLabel: "$2.19T",
+        pe: 42.6,
+        forwardPe: 32.1,
+        revGrowth: "+11.4%",
+        epsGrowth: "+41.8%",
+        dividendYield: "0.00%",
+        low52: 144.05,
+        high52: 215.90,
+        thesis: "Operating margins are expanding sharply as regionalized fulfillment lowers retail costs while high-margin AWS and advertising revenues accelerate. Strong multi-year profit inflection story.",
+        history: [152, 165, 174, 180, 178, 186, 195, 182, 189, 196, 203, 208.15]
+      },
+      {
+        ticker: "META",
+        name: "Meta Platforms, Inc.",
+        sector: "Technology",
+        f500: 30,
+        price: 592.30,
+        growthScore: 92,
+        buyPrice: 560.00,
+        sellPrice: 710.00,
+        stopLoss: 510.00,
+        risk: "Moderate",
+        marketCap: 1495,
+        marketCapLabel: "$1.50T",
+        pe: 27.8,
+        forwardPe: 22.9,
+        revGrowth: "+19.5%",
+        epsGrowth: "+34.2%",
+        dividendYield: "0.34%",
+        low52: 342.80,
+        high52: 604.50,
+        thesis: "AI-driven ad targeting across Instagram, Facebook, and Reels is boosting monetization per user at attractive operating margins. Reasonable valuation relative to peers offers compelling upside.",
+        history: [358, 390, 445, 485, 470, 502, 515, 495, 535, 568, 578, 592.3]
+      },
+      {
+        ticker: "GOOGL",
+        name: "Alphabet Inc.",
+        sector: "Technology",
+        f500: 8,
+        price: 184.60,
+        growthScore: 86,
+        buyPrice: 175.00,
+        sellPrice: 224.00,
+        stopLoss: 160.00,
+        risk: "Low-Moderate",
+        marketCap: 2260,
+        marketCapLabel: "$2.26T",
+        pe: 23.4,
+        forwardPe: 20.1,
+        revGrowth: "+15.1%",
+        epsGrowth: "+29.0%",
+        dividendYield: "0.43%",
+        low52: 130.67,
+        high52: 191.75,
+        thesis: "Search and YouTube resilience combined with accelerating Google Cloud profitability make Alphabet one of the best value-adjusted AI growth plays in the Fortune 500.",
+        history: [138, 145, 141, 152, 164, 173, 182, 168, 162, 172, 179, 184.6]
+      },
+      {
+        ticker: "LLY",
+        name: "Eli Lilly and Company",
+        sector: "Healthcare",
+        f500: 127,
+        price: 812.40,
+        growthScore: 93,
+        buyPrice: 775.00,
+        sellPrice: 995.00,
+        stopLoss: 710.00,
+        risk: "Moderate",
+        marketCap: 772,
+        marketCapLabel: "$772B",
+        pe: 64.5,
+        forwardPe: 36.8,
+        revGrowth: "+32.4%",
+        epsGrowth: "+58.0%",
+        dividendYield: "0.64%",
+        low52: 580.00,
+        high52: 972.53,
+        thesis: "Category leader in GLP-1 obesity and diabetes therapies with expanding manufacturing capacity and a deep clinical pipeline. Secular global healthcare tailwind drives multi-year earnings compounding.",
+        history: [595, 640, 715, 765, 750, 810, 895, 920, 890, 845, 800, 812.4]
+      },
+      {
+        ticker: "AVGO",
+        name: "Broadcom Inc.",
+        sector: "Semiconductors",
+        f500: 120,
+        price: 176.25,
+        growthScore: 90,
+        buyPrice: 165.00,
+        sellPrice: 222.00,
+        stopLoss: 146.00,
+        risk: "High",
+        marketCap: 823,
+        marketCapLabel: "$823B",
+        pe: 38.4,
+        forwardPe: 27.6,
+        revGrowth: "+44.0%",
+        epsGrowth: "+26.5%",
+        dividendYield: "1.20%",
+        low52: 108.50,
+        high52: 185.16,
+        thesis: "Custom AI accelerators (XPUs) and high-speed networking switches power hyperscaler data centers, complemented by recurring VMware enterprise software cash flows.",
+        history: [112, 122, 130, 135, 132, 148, 168, 156, 160, 168, 171, 176.25]
+      },
+      {
+        ticker: "COST",
+        name: "Costco Wholesale Corp.",
+        sector: "Consumer",
+        f500: 11,
+        price: 924.80,
+        growthScore: 81,
+        buyPrice: 880.00,
+        sellPrice: 1045.00,
+        stopLoss: 825.00,
+        risk: "Low-Moderate",
+        marketCap: 410,
+        marketCapLabel: "$410B",
+        pe: 52.1,
+        forwardPe: 47.4,
+        revGrowth: "+7.8%",
+        epsGrowth: "+12.6%",
+        dividendYield: "0.50%",
+        low52: 645.20,
+        high52: 940.00,
+        thesis: "Best-in-class retail moat fueled by 93% membership renewal rates, recent fee increases, and steady international warehouse expansion. Ideal defensive growth anchor.",
+        history: [665, 705, 730, 725, 770, 815, 845, 865, 882, 898, 912, 924.8]
+      },
+      {
+        ticker: "JPM",
+        name: "JPMorgan Chase & Co.",
+        sector: "Financials",
+        f500: 12,
+        price: 238.90,
+        growthScore: 83,
+        buyPrice: 226.00,
+        sellPrice: 282.00,
+        stopLoss: 208.00,
+        risk: "Low-Moderate",
+        marketCap: 678,
+        marketCapLabel: "$678B",
+        pe: 13.2,
+        forwardPe: 12.6,
+        revGrowth: "+10.2%",
+        epsGrowth: "+14.1%",
+        dividendYield: "2.09%",
+        low52: 162.10,
+        high52: 245.50,
+        thesis: "America's premier fortress bank combining resilient net interest income, rebounding investment banking activity, and a strong capital return program with an attractive dividend.",
+        history: [168, 175, 188, 198, 192, 199, 208, 212, 218, 224, 232, 238.9]
+      },
+      {
+        ticker: "NFLX",
+        name: "Netflix, Inc.",
+        sector: "Consumer",
+        f500: 126,
+        price: 874.10,
+        growthScore: 88,
+        buyPrice: 825.00,
+        sellPrice: 1030.00,
+        stopLoss: 755.00,
+        risk: "Moderate",
+        marketCap: 374,
+        marketCapLabel: "$374B",
+        pe: 44.8,
+        forwardPe: 34.2,
+        revGrowth: "+15.0%",
+        epsGrowth: "+43.5%",
+        dividendYield: "0.00%",
+        low52: 470.00,
+        high52: 892.00,
+        thesis: "Clear global streaming winner expanding operating margins through ad-tier scaling, live sports events, and disciplined content spend backed by surging free cash flow.",
+        history: [490, 560, 610, 625, 585, 645, 675, 695, 725, 765, 825, 874.1]
+      }
+    ];
+
+    // =========================================================================
+    // 2. APPLICATION STATE & LOCALSTORAGE
+    // =========================================================================
+    let state = {
+      activeTab: 'dashboard',
+      search: '',
+      sector: 'All',
+      risk: 'All',
+      sort: 'growthScore',
+      watchlist: JSON.parse(localStorage.getItem('as500_watchlist') || '[]'),
+      alerts: JSON.parse(localStorage.getItem('as500_alerts') || '{}'),
+      compare: JSON.parse(localStorage.getItem('as500_compare') || '[]'),
+      activeTicker: null
+    };
+
+    let detailChartInstance = null;
+    let compareChartInstance = null;
+
+    function saveState() {
+      localStorage.setItem('as500_watchlist', JSON.stringify(state.watchlist));
+      localStorage.setItem('as500_alerts', JSON.stringify(state.alerts));
+      localStorage.setItem('as500_compare', JSON.stringify(state.compare));
+      updateBadges();
+    }
+
+    function updateBadges() {
+      const wlBadge = document.getElementById('watchlist-badge');
+      wlBadge.textContent = state.watchlist.length;
+      wlBadge.className = state.watchlist.length > 0
+        ? 'inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold rounded-full bg-amber-500/20 text-amber-400'
+        : 'inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold rounded-full bg-slate-800 text-slate-300';
+
+      const cmpBadge = document.getElementById('compare-badge');
+      cmpBadge.textContent = state.compare.length;
+      cmpBadge.className = state.compare.length > 0
+        ? 'inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold rounded-full bg-indigo-500/30 text-indigo-300'
+        : 'inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 text-[10px] font-bold rounded-full bg-slate-800 text-slate-300';
+    }
+
+    function showToast(msg, color = 'emerald') {
+      const toast = document.getElementById('toast');
+      const icon = document.getElementById('toast-icon');
+      const text = document.getElementById('toast-message');
+      text.textContent = msg;
+      icon.className = `w-2 h-2 rounded-full bg-${color}-400`;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.add('hidden'), 2600);
+    }
+
+    // Helper Calculations
+    function getUpsidePct(stock) {
+      return ((stock.sellPrice - stock.price) / stock.price) * 100;
+    }
+
+    function getRiskBadgeClasses(risk) {
+      if (risk === 'Low-Moderate') return 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
+      if (risk === 'Moderate') return 'bg-amber-500/10 text-amber-400 border-amber-500/20';
+      return 'bg-rose-500/10 text-rose-400 border-rose-500/20';
+    }
+
+    function getScoreBarColor(score) {
+      if (score >= 90) return 'bg-emerald-400';
+      if (score >= 85) return 'bg-indigo-400';
+      return 'bg-amber-400';
+    }
+
+    function fmtPrice(val) {
+      return '$' + Number(val).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+
+    // =========================================================================
+    // 3. NAVIGATION & FILTERING
+    // =========================================================================
+    function switchTab(tab) {
+      state.activeTab = tab;
+      ['dashboard', 'watchlist', 'compare'].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle('hidden', t !== tab);
+        const btn = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          btn.classList.add('bg-indigo-600', 'text-white', 'shadow-sm');
+          btn.classList.remove('text-slate-400', 'hover:text-white');
+        } else {
+          btn.classList.remove('bg-indigo-600', 'text-white', 'shadow-sm');
+          btn.classList.add('text-slate-400', 'hover:text-white');
+        }
+      });
+
+      if (tab === 'watchlist') renderWatchlist();
+      if (tab === 'compare') renderCompare();
+      if (tab === 'dashboard') renderDashboard();
+    }
+
+    function resetFilters() {
+      state.search = '';
+      state.sector = 'All';
+      state.risk = 'All';
+      state.sort = 'growthScore';
+      document.getElementById('search-input').value = '';
+      document.getElementById('risk-filter').value = 'All';
+      document.getElementById('sort-select').value = 'growthScore';
+      document.querySelectorAll('.sector-pill').forEach(p => {
+        const active = p.dataset.sector === 'All';
+        p.className = active
+          ? 'sector-pill active px-3.5 py-1.5 rounded-full text-xs font-medium transition-all bg-indigo-600 text-white border border-indigo-500'
+          : 'sector-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition-all bg-slate-950 text-slate-400 hover:text-white border border-slate-800 hover:border-slate-700';
+      });
+      renderDashboard();
+    }
+
+    function getFilteredStocks() {
+      const q = state.search.trim().toLowerCase();
+      let list = STOCKS.filter(s => {
+        const matchesSearch = !q || s.ticker.toLowerCase().includes(q) || s.name.toLowerCase().includes(q);
+        const matchesSector = state.sector === 'All' || s.sector === state.sector;
+        const matchesRisk = state.risk === 'All' || s.risk === state.risk;
+        return matchesSearch && matchesSector && matchesRisk;
+      });
+
+      list.sort((a, b) => {
+        if (state.sort === 'growthScore') return b.growthScore - a.growthScore;
+        if (state.sort === 'upside') return getUpsidePct(b) - getUpsidePct(a);
+        if (state.sort === 'marketCap') return b.marketCap - a.marketCap;
+        if (state.sort === 'pe') return a.pe - b.pe;
+        return 0;
+      });
+      return list;
+    }
+
+    // =========================================================================
+    // 4. RENDER DASHBOARD
+    // =========================================================================
+    function renderKPIs(list) {
+      const avgUpside = list.length ? (list.reduce((acc, s) => acc + getUpsidePct(s), 0) / list.length) : 0;
+      const avgScore = list.length ? Math.round(list.reduce((acc, s) => acc + s.growthScore, 0) / list.length) : 0;
+
+      document.getElementById('kpi-count').textContent = list.length;
+      document.getElementById('kpi-upside').textContent = (avgUpside >= 0 ? '+' : '') + avgUpside.toFixed(1) + '%';
+      document.getElementById('kpi-score').innerHTML = `${avgScore}<span class="text-base text-slate-500 font-medium">/100</span>`;
+      document.getElementById('kpi-sector').textContent = state.sector === 'All' ? 'Technology' : state.sector;
+    }
+
+    function renderDashboard() {
+      const list = getFilteredStocks();
+      renderKPIs(list);
+
+      const tbody = document.getElementById('stocks-table-body');
+      const grid = document.getElementById('stocks-card-grid');
+      const empty = document.getElementById('dashboard-empty');
+
+      if (list.length === 0) {
+        tbody.innerHTML = '';
+        grid.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      // Desktop Table Rows
+      tbody.innerHTML = list.map(s => {
+        const upside = getUpsidePct(s);
+        const isStarred = state.watchlist.includes(s.ticker);
+        const isCompared = state.compare.includes(s.ticker);
+        return `
+          <tr onclick="openDetail('${s.ticker}')" class="hover:bg-slate-800/45 transition-colors cursor-pointer group">
+            <td class="py-3.5 pl-5 pr-2">
+              <div class="flex items-center gap-3">
+                <div class="w-9 h-9 rounded-lg bg-slate-800 border border-slate-700/80 flex items-center justify-center font-bold text-xs text-indigo-300 group-hover:border-indigo-500/50 transition-colors">
+                  ${s.ticker.slice(0, 4)}
+                </div>
+                <div>
+                  <div class="font-bold text-white group-hover:text-indigo-300 transition-colors">${s.ticker}</div>
+                  <div class="text-xs text-slate-400 truncate max-w-[160px]">${s.name}</div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3.5 px-3">
+              <div class="text-xs text-slate-200 font-medium">${s.sector}</div>
+              <div class="text-[11px] text-slate-500">F500 #${s.f500}</div>
+            </td>
+            <td class="py-3.5 px-3 text-right font-semibold text-white">${fmtPrice(s.price)}</td>
+            <td class="py-3.5 px-3">
+              <div class="flex items-center gap-2">
+                <span class="font-bold text-white w-7">${s.growthScore}</span>
+                <div class="w-16 h-1.5 bg-slate-800 rounded-full overflow-hidden">
+                  <div class="h-full ${getScoreBarColor(s.growthScore)} rounded-full" style="width:${s.growthScore}%"></div>
+                </div>
+              </div>
+            </td>
+            <td class="py-3.5 px-3 text-right text-indigo-300 font-medium">${fmtPrice(s.buyPrice)}</td>
+            <td class="py-3.5 px-3 text-right text-emerald-400 font-medium">${fmtPrice(s.sellPrice)}</td>
+            <td class="py-3.5 px-3 text-right">
+              <span class="font-bold text-emerald-400">+${upside.toFixed(1)}%</span>
+            </td>
+            <td class="py-3.5 px-3">
+              <span class="inline-flex text-[11px] font-medium px-2 py-0.5 rounded-full border ${getRiskBadgeClasses(s.risk)}">${s.risk}</span>
+            </td>
+            <td class="py-3.5 pl-3 pr-5 text-right" onclick="event.stopPropagation()">
+              <div class="inline-flex items-center gap-2">
+                <button onclick="toggleWatchlist('${s.ticker}')" class="p-1.5 rounded-lg hover:bg-slate-800 transition-colors" title="Add to Watchlist">
+                  <svg class="w-4 h-4 ${isStarred ? 'text-amber-400 fill-amber-400' : 'text-slate-500 hover:text-amber-400'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+                  </svg>
+                </button>
+                <label class="inline-flex items-center gap-1 cursor-pointer p-1.5 rounded-lg hover:bg-slate-800" title="Compare (max 3)">
+                  <input type="checkbox" ${isCompared ? 'checked' : ''} onchange="toggleCompare('${s.ticker}', this)" class="w-4 h-4 rounded accent-indigo-500 bg-slate-950 border-slate-700 cursor-pointer" />
+                </label>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      // Mobile/Tablet Cards
+      grid.innerHTML = list.map(s => {
+        const upside = getUpsidePct(s);
+        const isStarred = state.watchlist.includes(s.ticker);
+        const isCompared = state.compare.includes(s.ticker);
+        return `
+          <div onclick="openDetail('${s.ticker}')" class="bg-slate-900 border border-slate-800 hover:border-indigo-500/40 rounded-2xl p-4 space-y-3.5 cursor-pointer transition-all">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="text-base font-bold text-white">${s.ticker}</span>
+                  <span class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-slate-800 text-slate-300">F500 #${s.f500}</span>
+                </div>
+                <p class="text-xs text-slate-400 mt-0.5">${s.name} • ${s.sector}</p>
+              </div>
+              <div class="text-right">
+                <div class="text-base font-bold text-white">${fmtPrice(s.price)}</div>
+                <div class="text-xs font-semibold text-emerald-400">+${upside.toFixed(1)}% upside</div>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between text-xs bg-slate-950/80 border border-slate-800/80 rounded-xl p-2.5">
+              <div>
+                <span class="text-slate-500 block text-[10px]">Rec. Buy</span>
+                <span class="font-semibold text-indigo-300">${fmtPrice(s.buyPrice)}</span>
+              </div>
+              <div class="text-center">
+                <span class="text-slate-500 block text-[10px]">Target Sell</span>
+                <span class="font-semibold text-emerald-400">${fmtPrice(s.sellPrice)}</span>
+              </div>
+              <div class="text-right">
+                <span class="text-slate-500 block text-[10px]">Growth Score</span>
+                <span class="font-bold text-white">${s.growthScore}/100</span>
+              </div>
+            </div>
+
+            <div class="flex items-center justify-between pt-1" onclick="event.stopPropagation()">
+              <span class="inline-flex text-[11px] font-medium px-2 py-0.5 rounded-full border ${getRiskBadgeClasses(s.risk)}">${s.risk}</span>
+              <div class="flex items-center gap-3">
+                <label class="inline-flex items-center gap-1.5 text-xs text-slate-400 cursor-pointer">
+                  <input type="checkbox" ${isCompared ? 'checked' : ''} onchange="toggleCompare('${s.ticker}', this)" class="w-4 h-4 rounded accent-indigo-500" />
+                  Compare
+                </label>
+                <button onclick="toggleWatchlist('${s.ticker}')" class="p-1.5 rounded-lg bg-slate-800/80">
+                  <svg class="w-4 h-4 ${isStarred ? 'text-amber-400 fill-amber-400' : 'text-slate-400'}" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z"/>
+                  </svg>
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // 5. WATCHLIST & COMPARE ACTIONS
+    // =========================================================================
+    function toggleWatchlist(ticker) {
+      const idx = state.watchlist.indexOf(ticker);
+      if (idx > -1) {
+        state.watchlist.splice(idx, 1);
+        showToast(`${ticker} removed from watchlist`, 'slate');
+      } else {
+        state.watchlist.push(ticker);
+        showToast(`${ticker} added to watchlist`, 'amber');
+      }
+      saveState();
+      if (state.activeTab === 'dashboard') renderDashboard();
+      if (state.activeTab === 'watchlist') renderWatchlist();
+      if (state.activeTicker === ticker) updateDetailStar(ticker);
+    }
+
+    function toggleDetailWatchlist() {
+      if (state.activeTicker) toggleWatchlist(state.activeTicker);
+    }
+
+    function updateDetailStar(ticker) {
+      const star = document.getElementById('detail-star-icon');
+      const isStarred = state.watchlist.includes(ticker);
+      if (isStarred) {
+        star.classList.add('text-amber-400', 'fill-amber-400');
+        star.classList.remove('text-slate-400');
+      } else {
+        star.classList.remove('text-amber-400', 'fill-amber-400');
+        star.classList.add('text-slate-400');
+      }
+    }
+
+    function toggleCompare(ticker, checkboxEl) {
+      const idx = state.compare.indexOf(ticker);
+      if (idx > -1) {
+        state.compare.splice(idx, 1);
+      } else {
+        if (state.compare.length >= 3) {
+          if (checkboxEl) checkboxEl.checked = false;
+          showToast('You can compare up to 3 stocks at a time.', 'amber');
+          return;
+        }
+        state.compare.push(ticker);
+        showToast(`${ticker} added to Compare (${state.compare.length}/3)`, 'indigo');
+      }
+      saveState();
+      if (state.activeTab === 'compare') renderCompare();
+    }
+
+    function clearCompare() {
+      state.compare = [];
+      saveState();
+      renderCompare();
+      if (state.activeTab === 'dashboard') renderDashboard();
+    }
+
+    function loadDefaultComparison() {
+      state.compare = ['NVDA', 'MSFT', 'LLY'];
+      saveState();
+      renderCompare();
+    }
+
+    function saveCustomAlert(ticker) {
+      const buyVal = parseFloat(document.getElementById(`alert-buy-${ticker}`).value);
+      const sellVal = parseFloat(document.getElementById(`alert-sell-${ticker}`).value);
+      state.alerts[ticker] = { buy: buyVal, sell: sellVal };
+      saveState();
+      showToast(`Custom alerts saved for ${ticker}`, 'emerald');
+    }
+
+    function renderWatchlist() {
+      const container = document.getElementById('watchlist-container');
+      const empty = document.getElementById('watchlist-empty');
+      const saved = STOCKS.filter(s => state.watchlist.includes(s.ticker));
+
+      if (saved.length === 0) {
+        container.innerHTML = '';
+        empty.classList.remove('hidden');
+        return;
+      }
+      empty.classList.add('hidden');
+
+      container.innerHTML = saved.map(s => {
+        const upside = getUpsidePct(s);
+        const alert = state.alerts[s.ticker] || { buy: s.buyPrice, sell: s.sellPrice };
+        return `
+          <div class="bg-slate-900 border border-slate-800 rounded-2xl p-5 flex flex-col justify-between gap-4">
+            <div class="flex items-start justify-between">
+              <div class="cursor-pointer" onclick="openDetail('${s.ticker}')">
+                <div class="flex items-center gap-2">
+                  <h3 class="text-lg font-bold text-white hover:text-indigo-300 transition-colors">${s.ticker}</h3>
+                  <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full border ${getRiskBadgeClasses(s.risk)}">${s.risk}</span>
+                </div>
+                <p class="text-xs text-slate-400">${s.name}</p>
+              </div>
+              <button onclick="toggleWatchlist('${s.ticker}')" class="text-slate-500 hover:text-rose-400 transition-colors" title="Remove">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+              </button>
+            </div>
+
+            <div class="flex items-baseline justify-between bg-slate-950 rounded-xl p-3 border border-slate-800/80">
+              <div>
+                <span class="text-[10px] text-slate-500 uppercase">Current Price</span>
+                <div class="text-lg font-bold text-white">${fmtPrice(s.price)}</div>
+              </div>
+              <div class="text-right">
+                <span class="text-[10px] text-slate-500 uppercase">Target Upside</span>
+                <div class="text-sm font-bold text-emerald-400">+${upside.toFixed(1)}%</div>
+              </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+              <div>
+                <label class="text-[10px] text-indigo-300 font-medium block mb-1">Buy Alert ($)</label>
+                <input id="alert-buy-${s.ticker}" type="number" step="0.01" value="${alert.buy}" class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
+              </div>
+              <div>
+                <label class="text-[10px] text-emerald-400 font-medium block mb-1">Sell Alert ($)</label>
+                <input id="alert-sell-${s.ticker}" type="number" step="0.01" value="${alert.sell}" class="w-full bg-slate-950 border border-slate-800 focus:border-emerald-500 rounded-lg px-2.5 py-1.5 text-xs text-white outline-none" />
+              </div>
+            </div>
+
+            <div class="flex items-center gap-2 pt-1">
+              <button onclick="saveCustomAlert('${s.ticker}')" class="flex-1 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition-colors">Save Alerts</button>
+              <button onclick="openDetail('${s.ticker}')" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-semibold transition-colors">Details</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderCompare() {
+      const content = document.getElementById('compare-content');
+      const empty = document.getElementById('compare-empty');
+      const selected = STOCKS.filter(s => state.compare.includes(s.ticker));
+
+      if (selected.length === 0) {
+        content.classList.add('hidden');
+        empty.classList.remove('hidden');
+        return;
+      }
+      content.classList.remove('hidden');
+      empty.classList.add('hidden');
+
+      // Matrix Table
+      const metrics = [
+        { label: 'Sector / F500', fn: s => `${s.sector} (#${s.f500})` },
+        { label: 'Current Price', fn: s => `<span class="text-white font-bold">${fmtPrice(s.price)}</span>` },
+        { label: 'Growth Score', fn: s => `<span class="text-indigo-300 font-bold">${s.growthScore} / 100</span>` },
+        { label: 'Projected Upside', fn: s => `<span class="text-emerald-400 font-bold">+${getUpsidePct(s).toFixed(1)}%</span>` },
+        { label: 'P/E Ratio (TTM)', fn: s => s.pe.toFixed(1) },
+        { label: 'Forward P/E', fn: s => s.forwardPe.toFixed(1) },
+        { label: 'Revenue Growth (YoY)', fn: s => `<span class="text-emerald-400">${s.revGrowth}</span>` },
+        { label: 'Dividend Yield', fn: s => s.dividendYield },
+        { label: 'Rec. Buy Entry', fn: s => `<span class="text-indigo-300">${fmtPrice(s.buyPrice)}</span>` },
+        { label: 'Target Sell Price', fn: s => `<span class="text-emerald-400">${fmtPrice(s.sellPrice)}</span>` },
+        { label: 'Stop-Loss Price', fn: s => `<span class="text-rose-400">${fmtPrice(s.stopLoss)}</span>` },
+        { label: 'Risk / Reward Ratio', fn: s => {
+            const reward = s.sellPrice - s.price;
+            const risk = s.price - s.stopLoss;
+            return `<span class="font-semibold text-white">1 : ${(reward / risk).toFixed(1)}</span>`;
+          }
+        },
+      ];
+
+      const table = document.getElementById('compare-table');
+      table.innerHTML = `
+        <thead>
+          <tr class="border-b border-slate-800 bg-slate-950/60">
+            <th class="py-4 px-5 text-xs uppercase tracking-wider text-slate-400 font-semibold w-48">Metric</th>
+            ${selected.map(s => `
+              <th class="py-4 px-5 text-left">
+                <div class="flex items-center justify-between gap-2">
+                  <div>
+                    <div class="text-base font-bold text-white">${s.ticker}</div>
+                    <div class="text-[11px] text-slate-400 font-normal">${s.name}</div>
+                  </div>
+                  <button onclick="toggleCompare('${s.ticker}')" class="text-slate-500 hover:text-rose-400 p-1" title="Remove">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+                  </button>
+                </div>
+              </th>
+            `).join('')}
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-800/70 text-sm">
+          ${metrics.map(m => `
+            <tr class="hover:bg-slate-800/30 transition-colors">
+              <td class="py-3.5 px-5 text-xs font-medium text-slate-400">${m.label}</td>
+              ${selected.map(s => `<td class="py-3.5 px-5 text-slate-200">${m.fn(s)}</td>`).join('')}
+            </tr>
+          `).join('')}
+        </tbody>
+      `;
+
+      // Upside Chart
+      const ctx = document.getElementById('compare-chart').getContext('2d');
+      if (compareChartInstance) compareChartInstance.destroy();
+      compareChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: selected.map(s => s.ticker),
+          datasets: [{
+            label: 'Projected 12M Upside (%)',
+            data: selected.map(s => Number(getUpsidePct(s).toFixed(1))),
+            backgroundColor: ['#34d399', '#818cf8', '#fbbf24'],
+            borderRadius: 8,
+            barThickness: 48
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              borderColor: '#334155',
+              borderWidth: 1,
+              callbacks: { label: ctx => ` +${ctx.parsed.y}% Upside` }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#e2e8f0', font: { weight: 'bold' } } },
+            y: {
+              grid: { color: 'rgba(148,163,184,0.1)' },
+              ticks: { color: '#94a3b8', callback: v => v + '%' }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 6. STOCK DETAIL SLIDE-OVER VIEW
+    // =========================================================================
+    function openDetail(ticker) {
+      const s = STOCKS.find(item => item.ticker === ticker);
+      if (!s) return;
+      state.activeTicker = ticker;
+
+      const upside = getUpsidePct(s);
+      const downside = ((s.price - s.stopLoss) / s.price) * 100;
+      const rr = (s.sellPrice - s.price) / (s.price - s.stopLoss);
+
+      document.getElementById('detail-logo').textContent = s.ticker;
+      document.getElementById('detail-name').textContent = s.name;
+      document.getElementById('detail-f500').textContent = `F500 #${s.f500}`;
+      document.getElementById('detail-sector').textContent = s.sector;
+      document.getElementById('detail-risk').textContent = `${s.risk} Risk`;
+      document.getElementById('detail-risk').className = `font-medium ${s.risk === 'High' ? 'text-rose-400' : s.risk === 'Moderate' ? 'text-amber-400' : 'text-emerald-400'}`;
+
+      document.getElementById('detail-price').textContent = fmtPrice(s.price);
+      document.getElementById('detail-upside-pill').textContent = `+${upside.toFixed(1)}% Target Upside`;
+      document.getElementById('detail-score').innerHTML = `${s.growthScore}<span class="text-sm text-slate-500">/100</span>`;
+      document.getElementById('detail-score-ring').textContent = s.growthScore >= 92 ? 'A+' : s.growthScore >= 86 ? 'A' : 'B+';
+      document.getElementById('detail-thesis').textContent = s.thesis;
+
+      // Facts
+      document.getElementById('fact-mcap').textContent = s.marketCapLabel;
+      document.getElementById('fact-pe').textContent = s.pe.toFixed(1);
+      document.getElementById('fact-fpe').textContent = s.forwardPe.toFixed(1);
+      document.getElementById('fact-rev').textContent = s.revGrowth;
+      document.getElementById('fact-eps').textContent = s.epsGrowth;
+      document.getElementById('fact-div').textContent = s.dividendYield;
+      document.getElementById('fact-52low').textContent = fmtPrice(s.low52);
+      document.getElementById('fact-52high').textContent = fmtPrice(s.high52);
+      const pct52 = Math.min(100, Math.max(0, ((s.price - s.low52) / (s.high52 - s.low52)) * 100));
+      document.getElementById('fact-52bar-fill').style.width = `${pct52}%`;
+
+      // Buy/Sell Ladder
+      document.getElementById('detail-rr-badge').textContent = `R/R 1 : ${rr.toFixed(1)}`;
+      document.getElementById('ladder-stop-label').textContent = fmtPrice(s.stopLoss);
+      document.getElementById('ladder-buy-label').textContent = fmtPrice(s.buyPrice);
+      document.getElementById('ladder-sell-label').textContent = fmtPrice(s.sellPrice);
+
+      const totalRange = s.sellPrice - s.stopLoss;
+      const buyPos = ((s.buyPrice - s.stopLoss) / totalRange) * 100;
+      const curPos = ((s.price - s.stopLoss) / totalRange) * 100;
+
+      document.getElementById('ladder-risk-zone').style.left = '0%';
+      document.getElementById('ladder-risk-zone').style.width = `${Math.max(0, buyPos)}%`;
+      document.getElementById('ladder-reward-zone').style.left = `${Math.max(0, buyPos)}%`;
+      document.getElementById('ladder-reward-zone').style.width = `${Math.max(0, 100 - buyPos)}%`;
+      document.getElementById('ladder-buy-marker').style.left = `${Math.min(100, Math.max(0, buyPos))}%`;
+      document.getElementById('ladder-current-marker').style.left = `${Math.min(100, Math.max(0, curPos))}%`;
+
+      document.getElementById('card-buy').textContent = fmtPrice(s.buyPrice);
+      document.getElementById('card-sell').textContent = fmtPrice(s.sellPrice);
+      document.getElementById('card-stop').textContent = fmtPrice(s.stopLoss);
+      document.getElementById('card-risk').textContent = `-${downside.toFixed(1)}%`;
+
+      // Calculator Defaults
+      document.getElementById('calc-amount').value = 10000;
+      document.getElementById('calc-buy').value = s.buyPrice.toFixed(2);
+      document.getElementById('calc-sell').value = s.sellPrice.toFixed(2);
+      document.getElementById('calc-stop').value = s.stopLoss.toFixed(2);
+      updateCalculator();
+
+      updateDetailStar(s.ticker);
+      renderDetailChart(s);
+
+      document.getElementById('detail-overlay').classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeDetail() {
+      document.getElementById('detail-overlay').classList.add('hidden');
+      document.body.style.overflow = '';
+      state.activeTicker = null;
+    }
+
+    function updateCalculator() {
+      const amount = parseFloat(document.getElementById('calc-amount').value) || 0;
+      const buy = parseFloat(document.getElementById('calc-buy').value) || 0;
+      const sell = parseFloat(document.getElementById('calc-sell').value) || 0;
+      const stop = parseFloat(document.getElementById('calc-stop').value) || 0;
+
+      if (amount <= 0 || buy <= 0) {
+        document.getElementById('calc-shares').textContent = '0.00';
+        document.getElementById('calc-profit').textContent = '$0.00';
+        document.getElementById('calc-loss').textContent = '$0.00';
+        return;
+      }
+
+      const shares = amount / buy;
+      const profit = (sell - buy) * shares;
+      const profitPct = ((sell - buy) / buy) * 100;
+      const loss = (buy - stop) * shares;
+      const lossPct = ((buy - stop) / buy) * 100;
+
+      document.getElementById('calc-shares').textContent = shares.toFixed(2) + ' shares';
+      document.getElementById('calc-profit').textContent = `${profit >= 0 ? '+' : ''}${fmtPrice(profit)} (${profitPct.toFixed(1)}%)`;
+      document.getElementById('calc-loss').textContent = `-${fmtPrice(Math.abs(loss))} (-${Math.abs(lossPct).toFixed(1)}%)`;
+    }
+
+    function renderDetailChart(s) {
+      const ctx = document.getElementById('detail-chart').getContext('2d');
+      if (detailChartInstance) detailChartInstance.destroy();
+
+      const labels = [
+        '-11M', '-10M', '-9M', '-8M', '-7M', '-6M', '-5M', '-4M', '-3M', '-2M', '-1M', 'Now',
+        '+3M', '+6M', '+9M', '+12M'
+      ];
+      const historyData = [...s.history, null, null, null, null];
+
+      // Smooth projected trajectory from Now -> Target Sell
+      const step = (s.sellPrice - s.price) / 4;
+      const forecastData = [
+        ...Array(11).fill(null),
+        s.price,
+        Number((s.price + step * 1.1).toFixed(2)),
+        Number((s.price + step * 2.15).toFixed(2)),
+        Number((s.price + step * 3.1).toFixed(2)),
+        s.sellPrice
+      ];
+
+      const stopLine = Array(labels.length).fill(s.stopLoss);
+
+      detailChartInstance = new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Historical Price',
+              data: historyData,
+              borderColor: '#818cf8',
+              backgroundColor: 'rgba(99, 102, 241, 0.1)',
+              fill: true,
+              tension: 0.35,
+              borderWidth: 2.5,
+              pointRadius: 2,
+              pointHoverRadius: 5
+            },
+            {
+              label: 'Projected Trajectory',
+              data: forecastData,
+              borderColor: '#34d399',
+              borderDash: [6, 5],
+              tension: 0.3,
+              borderWidth: 2.5,
+              pointRadius: 3,
+              pointBackgroundColor: '#34d399'
+            },
+            {
+              label: 'Stop-Loss Level',
+              data: stopLine,
+              borderColor: 'rgba(251, 113, 133, 0.7)',
+              borderDash: [3, 4],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              fill: false
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#0f172a',
+              borderColor: '#334155',
+              borderWidth: 1,
+              callbacks: {
+                label: ctx => ctx.parsed.y !== null ? ` ${ctx.dataset.label}: ${fmtPrice(ctx.parsed.y)}` : null
+              }
+            }
+          },
+          scales: {
+            x: {
+              grid: { color: 'rgba(148,163,184,0.06)' },
+              ticks: { color: '#64748b', font: { size: 11 } }
+            },
+            y: {
+              grid: { color: 'rgba(148,163,184,0.08)' },
+              ticks: { color: '#94a3b8', font: { size: 11 }, callback: v => '$' + v }
+            }
+          }
+        }
+      });
+    }
+
+    // =========================================================================
+    // 7. EVENT LISTENERS & INIT
+    // =========================================================================
+    document.getElementById('search-input').addEventListener('input', e => {
+      state.search = e.target.value;
+      renderDashboard();
+    });
+
+    document.getElementById('risk-filter').addEventListener('change', e => {
+      state.risk = e.target.value;
+      renderDashboard();
+    });
+
+    document.getElementById('sort-select').addEventListener('change', e => {
+      state.sort = e.target.value;
+      renderDashboard();
+    });
+
+    document.querySelectorAll('.sector-pill').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.sector = btn.dataset.sector;
+        document.querySelectorAll('.sector-pill').forEach(p => {
+          const active = p.dataset.sector === state.sector;
+          p.className = active
+            ? 'sector-pill active px-3.5 py-1.5 rounded-full text-xs font-medium transition-all bg-indigo-600 text-white border border-indigo-500'
+            : 'sector-pill px-3.5 py-1.5 rounded-full text-xs font-medium transition-all bg-slate-950 text-slate-400 hover:text-white border border-slate-800 hover:border-slate-700';
+        });
+        renderDashboard();
+      });
+    });
+
+    ['calc-amount', 'calc-buy', 'calc-sell', 'calc-stop'].forEach(id => {
+      document.getElementById(id).addEventListener('input', updateCalculator);
+    });
+
+    // Keyboard ESC to close detail drawer
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && state.activeTicker) closeDetail();
+    });
+
+    // Initialize on Load
+    window.addEventListener('DOMContentLoaded', () => {
+      updateBadges();
+      renderDashboard();
+    });
+  </script>
+</body>
+</html>
