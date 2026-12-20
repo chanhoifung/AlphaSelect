@@ -74,13 +74,31 @@
     </div>
   </header>
 
-  <!-- ==================== DISCLAIMER BANNER ==================== -->
+  <!-- ==================== DATA STATUS BANNER ==================== -->
   <div class="bg-slate-900/70 border-b border-slate-800/80">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center gap-2 text-[11px] sm:text-xs text-slate-400">
-      <svg class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex flex-wrap items-center gap-x-3 gap-y-2 text-[11px] sm:text-xs text-slate-400">
+      <svg id="data-banner-icon" class="w-4 h-4 text-amber-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"/>
       </svg>
-      <span><strong class="text-slate-200">Illustrative Modeling Data:</strong> Prices, targets, growth scores, and projections shown are sample/illustrative modeling figures for educational screening only — not live market quotes or financial advice.</span>
+      <span id="data-banner-text" class="flex-1 min-w-[240px]"><strong class="text-slate-200">Illustrative sample data:</strong> add a free data-provider API key in <strong class="text-slate-200">Data settings</strong> to load live quotes, analyst targets, and fundamentals. Figures are for screening only and are not financial advice.</span>
+      <div class="flex items-center gap-2 ml-auto">
+        <span id="data-status-pill" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border border-slate-700 bg-slate-950/60 text-slate-400 font-medium">
+          <span id="data-status-dot" class="w-1.5 h-1.5 rounded-full bg-slate-500"></span>
+          <span id="data-status-label">Sample</span>
+        </span>
+        <button id="derived-toggle-btn" type="button" title="Switch between model and ATR/SMA-derived buy zones and stop losses" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-950/60 text-slate-300 hover:border-indigo-500 hover:text-white transition-colors font-semibold">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M14 7h7v7"/></svg>
+          <span id="derived-toggle-label">Levels: Model</span>
+        </button>
+        <button id="data-refresh-btn" type="button" title="Refresh all quotes &amp; analyst targets" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-950/60 text-slate-300 hover:border-indigo-500 hover:text-white transition-colors font-semibold">
+          <svg id="data-refresh-icon" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span id="data-refresh-label">Refresh</span>
+        </button>
+        <button id="data-settings-btn" type="button" title="Data source &amp; API keys" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-950/60 text-slate-300 hover:border-indigo-500 hover:text-white transition-colors font-semibold">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+          <span>Data</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -419,6 +437,108 @@
   <!-- ==================== TOAST NOTIFICATION ==================== -->
   <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-200 px-4 py-2.5 rounded-xl bg-slate-800 border border-slate-700 text-xs sm:text-sm font-medium text-white shadow-2xl"></div>
 
+  <!-- ==================== DATA SOURCE SETTINGS MODAL ==================== -->
+  <div id="data-modal-backdrop" class="fixed inset-0 z-[60] bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div id="data-modal" class="w-full max-w-xl max-h-[90vh] overflow-y-auto bg-slate-900 border border-slate-700 rounded-2xl shadow-2xl">
+      <div class="sticky top-0 bg-slate-900/95 backdrop-blur border-b border-slate-800 px-6 py-4 flex items-center justify-between">
+        <div>
+          <h2 class="text-base font-bold text-white">Live Market Data Settings</h2>
+          <p class="text-[11px] text-slate-400 mt-0.5">Quotes, analyst targets &amp; fundamentals are fetched directly from the provider in your browser.</p>
+        </div>
+        <button id="data-modal-close" type="button" class="p-2 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors" aria-label="Close settings">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <div class="px-6 py-5 space-y-5">
+        <!-- Provider -->
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-2">Data provider</label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <label class="provider-opt cursor-pointer">
+              <input type="radio" name="data-provider" value="finnhub" class="peer sr-only" />
+              <span class="block text-center text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-700 bg-slate-950 text-slate-400 peer-checked:border-indigo-500 peer-checked:bg-indigo-500/15 peer-checked:text-indigo-300 transition-all">Finnhub <span class="block text-[10px] font-normal opacity-80 mt-0.5">Quotes · targets · growth</span></span>
+            </label>
+            <label class="provider-opt cursor-pointer">
+              <input type="radio" name="data-provider" value="alphavantage" class="peer sr-only" />
+              <span class="block text-center text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-700 bg-slate-950 text-slate-400 peer-checked:border-indigo-500 peer-checked:bg-indigo-500/15 peer-checked:text-indigo-300 transition-all">Alpha Vantage <span class="block text-[10px] font-normal opacity-80 mt-0.5">Quotes · fundamentals</span></span>
+            </label>
+            <label class="provider-opt cursor-pointer">
+              <input type="radio" name="data-provider" value="offline" class="peer sr-only" />
+              <span class="block text-center text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-700 bg-slate-950 text-slate-400 peer-checked:border-slate-500 peer-checked:bg-slate-700/30 peer-checked:text-slate-200 transition-all">Sample only <span class="block text-[10px] font-normal opacity-80 mt-0.5">Illustrative data</span></span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Finnhub key -->
+        <div id="cfg-finnhub" class="space-y-1.5">
+          <div class="flex items-center justify-between gap-2">
+            <label for="cfg-finnhub-key" class="text-xs font-semibold text-slate-300">Finnhub API key</label>
+            <a href="https://finnhub.io/register" target="_blank" rel="noopener" class="text-[11px] text-indigo-400 hover:text-indigo-300">Get a free key ↗</a>
+          </div>
+          <input id="cfg-finnhub-key" type="password" autocomplete="off" placeholder="Paste your Finnhub token" class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-600 outline-none transition-colors font-mono" />
+          <p class="text-[11px] text-slate-500">Free tier: 60 calls/min. Each ticker uses quote, metrics and price-target calls; analyst ratings &amp; chart history load on demand.</p>
+        </div>
+
+        <!-- AV key -->
+        <div id="cfg-av" class="space-y-1.5 hidden">
+          <div class="flex items-center justify-between gap-2">
+            <label for="cfg-av-key" class="text-xs font-semibold text-slate-300">Alpha Vantage API key</label>
+            <a href="https://www.alphavantage.co/support/#api-key" target="_blank" rel="noopener" class="text-[11px] text-indigo-400 hover:text-indigo-300">Get a free key ↗</a>
+          </div>
+          <input id="cfg-av-key" type="password" autocomplete="off" placeholder="Paste your Alpha Vantage key" class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-600 outline-none transition-colors font-mono" />
+          <p class="text-[11px] text-slate-500">Free tier: ~25 requests/day. Bulk refresh loads quotes; fundamentals, estimates and 52-week data load on demand per stock. Analyst price targets are not provided by Alpha Vantage.</p>
+        </div>
+
+        <!-- Auto refresh -->
+        <div class="flex items-center justify-between gap-3">
+          <label for="cfg-automin" class="text-xs font-semibold text-slate-300">Auto-refresh</label>
+          <select id="cfg-automin" class="bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-lg px-3 py-2 text-xs text-slate-200 outline-none cursor-pointer">
+            <option value="0">Off (manual only)</option>
+            <option value="5">Every 5 min</option>
+            <option value="15" selected>Every 15 min</option>
+            <option value="30">Every 30 min</option>
+          </select>
+        </div>
+
+        <!-- Derived technical levels -->
+        <label for="cfg-derived" class="flex items-start gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 cursor-pointer">
+          <input id="cfg-derived" type="checkbox" class="mt-0.5 w-4 h-4 accent-indigo-500" />
+          <span>
+            <span class="block text-xs font-semibold text-slate-200">Derive buy zone &amp; stop loss from daily OHLC</span>
+            <span class="block text-[11px] leading-relaxed text-slate-500 mt-1">
+              Computes ATR(14), SMA20/50 and a 20-day swing low, then blends SMA20, SMA50 and swing-low supports by median.
+              One daily-bar request per ticker is required and results are cached for the day. Alpha Vantage's free tier
+              allows ~25 requests/day, so this can consume the quota quickly; Finnhub is more suitable for the full list.
+              Model-defined levels remain available as an offline fallback.
+            </span>
+          </span>
+        </label>
+
+        <!-- Status log -->
+        <div id="data-log" class="hidden rounded-xl border border-slate-800 bg-slate-950 p-3 text-[11px] leading-relaxed text-slate-400 max-h-32 overflow-y-auto"></div>
+
+        <!-- Methodology -->
+        <div class="rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 space-y-2 text-[11px] leading-relaxed text-slate-400">
+          <p><strong class="text-slate-300">How fields are populated:</strong></p>
+          <ul class="list-disc pl-4 space-y-1">
+            <li><strong class="text-slate-300">Price / 52-week range / market cap / P/E:</strong> live provider quote &amp; fundamentals.</li>
+            <li><strong class="text-slate-300">Target sell &amp; high target:</strong> analyst consensus mean and highest target (Finnhub), with analyst count and as-of date. These are analyst opinions, not guarantees.</li>
+            <li><strong class="text-slate-300">Growth score:</strong> computed in-app from provider-reported revenue &amp; EPS growth (and forward revenue growth when available) on a transparent 0–100 scale — it is not a vendor rating.</li>
+            <li><strong class="text-slate-300">Projection:</strong> a linear path from the live price to the consensus target; real historical closes replace the sample sparkline when available.</li>
+            <li><strong class="text-slate-300">Buy zone / stop loss:</strong> vendors do not publish standardized values. With derivation enabled, they are calculated from daily OHLC (ATR14, SMA20/50 and 20-day swing low) and shown with the formula, as-of date, bar count and model fallback. Otherwise the built-in model levels remain.</li>
+          </ul>
+          <p class="text-slate-500">Keys are stored only in this browser's localStorage and sent directly to the provider. Data may be delayed and is for educational screening, not investment advice.</p>
+        </div>
+      </div>
+
+      <div class="sticky bottom-0 bg-slate-900/95 backdrop-blur border-t border-slate-800 px-6 py-4 flex items-center justify-end gap-2">
+        <button id="data-modal-cancel" type="button" class="px-4 py-2 rounded-xl text-xs font-semibold text-slate-300 hover:bg-slate-800 transition-colors">Close</button>
+        <button id="data-save-refresh" type="button" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-bold transition-colors">Save &amp; refresh now</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== STOCK DETAIL SLIDE-OVER DRAWER ==================== -->
   <div id="drawer-backdrop" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm hidden opacity-0 transition-opacity duration-200"></div>
 
@@ -430,6 +550,7 @@
           <h2 id="detail-ticker" class="text-2xl font-extrabold text-white tracking-tight">NVDA</h2>
           <span id="detail-category-badge" class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full border">F500</span>
           <span id="detail-sector-badge" class="px-2 py-0.5 text-[10px] font-semibold rounded-full bg-slate-800 text-slate-300 border border-slate-700">Tech</span>
+          <span id="detail-live-badge" class="hidden px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full border"></span>
         </div>
         <p id="detail-name" class="text-sm text-slate-400 truncate mt-0.5">NVIDIA Corporation</p>
       </div>
@@ -494,6 +615,21 @@
         </div>
       </div>
 
+      <!-- Analyst Consensus & Live Fundamentals -->
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <h3 class="text-sm font-semibold text-white">Analyst Consensus &amp; Fundamentals</h3>
+          <span id="detail-analyst-asof" class="text-[11px] text-slate-500 text-right"></span>
+        </div>
+        <div id="detail-analyst-body" class="space-y-3">
+          <p class="text-xs text-slate-400">Loading…</p>
+        </div>
+        <div class="flex items-center justify-between gap-2 pt-1 border-t border-slate-800">
+          <span id="detail-source" class="text-[10px] text-slate-500"></span>
+          <button id="detail-fetch-live" type="button" class="hidden shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-indigo-500/40 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 transition-colors">Load ratings &amp; history</button>
+        </div>
+      </div>
+
       <!-- Investment Thesis & Catalysts -->
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-2">
         <h3 class="text-sm font-semibold text-white">Investment Thesis &amp; Key Catalysts</h3>
@@ -509,12 +645,24 @@
         <div id="detail-ladder" class="space-y-2 text-xs"></div>
       </div>
 
+      <!-- Derived technical levels -->
+      <div id="detail-derived-card" class="hidden bg-slate-900 border border-indigo-500/25 rounded-xl p-4 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm font-semibold text-white">Derived Technical Levels</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Objective ATR/SMA calculation from daily OHLC, not a provider-published buy zone or stop.</p>
+          </div>
+          <button id="detail-derived-refresh" type="button" class="shrink-0 px-2.5 py-1.5 rounded-lg text-[11px] font-semibold border border-indigo-500/40 bg-indigo-500/10 text-indigo-300 hover:bg-indigo-500/20 transition-colors">Recompute</button>
+        </div>
+        <div id="detail-derived-body" class="text-xs text-slate-400"></div>
+      </div>
+
       <!-- 12-Month Historical + Projected Line Chart -->
       <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div>
-            <h3 class="text-sm font-semibold text-white">12-Month History &amp; 6-Month Projection</h3>
-            <p class="text-[11px] text-slate-400">Solid: historical • Dashed: projected path • Target &amp; Stop reference</p>
+            <h3 class="text-sm font-semibold text-white">History &amp; 12-Month Consensus Path</h3>
+            <p class="text-[11px] text-slate-400">Solid: historical closes • Dashed: linear path to consensus target • Target, buy-zone and stop references</p>
           </div>
         </div>
         <div class="relative h-60 w-full">
@@ -757,6 +905,1192 @@
       const ALL_STOCKS = [...F500_STOCKS, ...HYPER_STOCKS];
 
       // =====================================================================
+      // 2b. LIVE MARKET DATA ENGINE
+      //
+      // Sources (both send CORS headers and are callable from the browser):
+      //   - Finnhub  : real-time quote, fundamentals, analyst price targets,
+      //                recommendations, weekly candles (free 60 req/min).
+      //   - Alpha Vantage: global quote, overview fundamentals, analyst
+      //                estimates (free ~25 req/day; no price-target feed).
+      // The built-in arrays remain an offline fallback. Keys are stored only
+      // in this browser's localStorage and sent directly to the provider.
+      // =====================================================================
+      const DATA_CFG_KEY = 'as500_data_config_v1';
+      const DATA_CACHE_KEY = 'as500_quotes_cache_v1';
+      const DERIVED_CACHE_KEY = 'as500_derived_levels_v1';
+
+      const dataCfg = Object.assign(
+        { provider: 'finnhub', finnhubKey: '', avKey: '', autoMin: 15, derived: false },
+        safeGetItem(DATA_CFG_KEY, {})
+      );
+      let dataCache = safeGetItem(DATA_CACHE_KEY, {}) || {};
+      let derivedCache = safeGetItem(DERIVED_CACHE_KEY, {}) || {};
+      let lastRefreshAt = dataCache.__ts || null;
+      let dataTimer = null;
+      let dataBusy = false;
+      let dataSeq = 0;
+      let dataProgress = { done: 0, total: 0 };
+
+      function providerName() {
+        return dataCfg.provider === 'finnhub' ? 'Finnhub'
+          : dataCfg.provider === 'alphavantage' ? 'Alpha Vantage' : 'Sample';
+      }
+      function hasApiKey() {
+        if (dataCfg.provider === 'finnhub') return !!String(dataCfg.finnhubKey || '').trim();
+        if (dataCfg.provider === 'alphavantage') return !!String(dataCfg.avKey || '').trim();
+        return false;
+      }
+      function saveDataCfg() { safeSetItem(DATA_CFG_KEY, dataCfg); }
+
+      function pickNum(o, keys) {
+        if (!o || typeof o !== 'object') return null;
+        for (const k of keys) {
+          let v = o[k];
+          if (v === undefined || v === null || v === '') continue;
+          if (typeof v === 'string') v = v.replace(/[$,%\s]/g, ''); // strip $, %, commas
+          const n = Number(v);
+          if (!isNaN(n)) return n;
+        }
+        return null;
+      }
+      function fmtCap(b) {
+        if (b == null || isNaN(b)) return 'N/A';
+        if (b >= 1000) return '$' + (b / 1000).toLocaleString('en-US', { maximumFractionDigits: 2 }) + 'T';
+        return '$' + b.toLocaleString('en-US', { maximumFractionDigits: b < 100 ? 1 : 0 }) + 'B';
+      }
+      function fmtPct(v, d) {
+        if (v == null || isNaN(v)) return 'N/A';
+        const n = Number(v);
+        return (n >= 0 ? '+' : '') + n.toFixed(d == null ? 1 : d) + '%';
+      }
+
+      // Transparent in-app growth score (0-100). The vendor does not publish
+      // this exact composite, so it is computed from reported growth rates.
+      // Revenue 45%, EPS 35%, forward revenue 20% (renormalised if missing).
+      function computeGrowthScore(rev, eps, fwd) {
+        const scale = v => (v == null || isNaN(v)) ? null
+          : Math.max(3, Math.min(99, 50 + (Number(v) / 50) * 50)); // 0% -> 50, 50%+ -> 100
+        const parts = [];
+        const r = scale(rev); if (r != null) parts.push([r, 0.45]);
+        const e = scale(eps); if (e != null) parts.push([e, 0.35]);
+        const f = scale(fwd); if (f != null) parts.push([f, 0.20]);
+        if (!parts.length) return null;
+        const w = parts.reduce((a, p) => a + p[1], 0);
+        const score = parts.reduce((a, p) => a + p[0] * p[1], 0) / w;
+        return { score: Math.round(score), rev: rev ?? null, eps: eps ?? null, fwd: fwd ?? null };
+      }
+
+      async function httpJson(url, timeoutMs) {
+        const ctrl = new AbortController();
+        const timer = setTimeout(() => ctrl.abort(), timeoutMs || 12000);
+        try {
+          const res = await fetch(url, { signal: ctrl.signal, headers: { 'Accept': 'application/json' } });
+          if (res.status === 429) { const e = new Error('Rate limit reached (429). Wait a moment and retry.'); e.rateLimited = true; throw e; }
+          if (!res.ok) { const e = new Error('HTTP ' + res.status); e.status = res.status; throw e; }
+          const txt = await res.text();
+          try { return JSON.parse(txt); } catch (err) { throw new Error('Provider returned a non-JSON response'); }
+        } finally { clearTimeout(timer); }
+      }
+      async function httpJsonRetry(url) {
+        let last;
+        for (let i = 0; i < 3; i++) {
+          try { return await httpJson(url); }
+          catch (e) {
+            last = e;
+            if (e.status && e.status < 500 && !e.rateLimited) break;
+            await new Promise(r => setTimeout(r, 500 * (i + 1)));
+          }
+        }
+        throw last;
+      }
+      async function mapPool(items, limit, worker) {
+        const out = new Array(items.length);
+        let i = 0;
+        const runners = Array.from({ length: Math.min(limit, items.length) }, async () => {
+          while (i < items.length) { const idx = i++; out[idx] = await worker(items[idx], idx); }
+        });
+        await Promise.all(runners);
+        return out;
+      }
+
+      function applyLive(s, p) {
+        if (!p || typeof p !== 'object') return;
+        if (isFinite(p.price) && p.price > 0) s.price = p.price;
+        if (p.targetMean != null) s.targetSell = p.targetMean;
+        else if (p.targetMedian != null) s.targetSell = p.targetMedian;
+        if (p.targetHigh != null) s.bullTarget = p.targetHigh;
+        if (p.targetLow != null) s.targetLow = p.targetLow;
+        if (p.analysts != null) s.analysts = p.analysts;
+        if (p.targetUpdated) s.targetUpdated = p.targetUpdated;
+        if (p.targetLive != null) s.targetLive = p.targetLive;
+        if (isFinite(p.revGrowth)) s.revGrowth = p.revGrowth;
+        if (isFinite(p.epsGrowth)) s.epsGrowth = p.epsGrowth;
+        if (isFinite(p.fwdRevGrowth)) s.fwdRevGrowth = p.fwdRevGrowth;
+        if (isFinite(p.marketCapB) && p.marketCapB > 0) {
+          s.marketCap = p.marketCapB;
+          s.marketCapLabel = fmtCap(p.marketCapB);
+        }
+        if (p.peLabel) s.peLabel = p.peLabel;
+        if (isFinite(p.low52)) s.low52 = p.low52;
+        if (isFinite(p.high52)) s.high52 = p.high52;
+        if (Array.isArray(p.history) && p.history.length) {
+          s.history = p.history;
+          s.historyDates = p.historyDates || null;
+        }
+        if (Array.isArray(p.ratings) && p.ratings.length) s.ratings = p.ratings;
+        if (Array.isArray(p.estimates) && p.estimates.length) s.estimates = p.estimates;
+        if (p.fundamentalsLoaded) s.fundamentalsLoaded = true;
+
+        const g = computeGrowthScore(s.revGrowth, s.epsGrowth, s.fwdRevGrowth);
+        if (g) { s.growthScore = g.score; s.scoreParts = g; }
+
+        s.dataStatus = p.status || s.dataStatus || 'sample';
+        s.live = Object.assign({}, s.live || {}, p.meta || {});
+        if (p.provider) s.live.provider = p.provider;
+        if (p.at) s.live.at = p.at;
+        if (p.error) s.live.error = p.error;
+        // Merge so a later partial patch (e.g. ratings) keeps earlier values.
+        s._lastPatch = Object.assign({}, s._lastPatch || {}, p);
+      }
+
+      function saveCache() {
+        const obj = { __ts: lastRefreshAt };
+        ALL_STOCKS.forEach(s => { if (s._lastPatch) obj[s.ticker] = s._lastPatch; });
+        dataCache = obj;
+        try { safeSetItem(DATA_CACHE_KEY, obj); } catch (e) {}
+      }
+      function applyCached() {
+        ALL_STOCKS.forEach(s => { if (dataCache[s.ticker]) applyLive(s, dataCache[s.ticker]); });
+        lastRefreshAt = dataCache.__ts || null;
+      }
+
+      // =====================================================================
+      // 2c. OPTIONAL DERIVED BUY ZONE / STOP LOSS
+      //
+      // No reputable vendor publishes a standardized "buy zone" or stop loss.
+      // These levels are therefore calculated objectively from daily OHLC:
+      //   - ATR(14) Wilder smoothing
+      //   - SMA20 / SMA50 / SMA200
+      //   - 20-bar swing low
+      // Three support-based methods are blended by median:
+      //   SMA20 pullback, SMA50 pullback, swing-low / ATR stop.
+      // The built-in model values remain the offline fallback and are never
+      // represented as vendor-published data.
+      // =====================================================================
+      function todayKey() {
+        const d = new Date();
+        return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      }
+      function saveDerivedCache() {
+        try { safeSetItem(DERIVED_CACHE_KEY, derivedCache); } catch (e) {}
+      }
+      function sma(values, n) {
+        if (!values || values.length < n) return null;
+        let sum = 0;
+        for (let i = values.length - n; i < values.length; i++) sum += values[i];
+        return sum / n;
+      }
+      function atrWilder(bars, n) {
+        if (!bars || bars.length < n + 1) return null;
+        const trs = [];
+        for (let i = 1; i < bars.length; i++) {
+          const h = Number(bars[i].h), l = Number(bars[i].l), pc = Number(bars[i - 1].c);
+          if (![h, l, pc].every(isFinite)) continue;
+          trs.push(Math.max(h - l, Math.abs(h - pc), Math.abs(l - pc)));
+        }
+        if (trs.length < n) return null;
+        let a = 0;
+        for (let i = 0; i < n; i++) a += trs[i];
+        a /= n;
+        for (let i = n; i < trs.length; i++) a = (a * (n - 1) + trs[i]) / n;
+        return a;
+      }
+      function median(values) {
+        const a = values.filter(v => isFinite(v)).sort((x, y) => x - y);
+        if (!a.length) return null;
+        const m = Math.floor(a.length / 2);
+        return a.length % 2 ? a[m] : (a[m - 1] + a[m]) / 2;
+      }
+      function swingLow(bars, n) {
+        if (!bars || bars.length < n) return null;
+        let min = Infinity;
+        for (let i = bars.length - n; i < bars.length; i++) min = Math.min(min, Number(bars[i].l));
+        return isFinite(min) ? min : null;
+      }
+      function computeDerived(bars, s) {
+        const last = bars[bars.length - 1];
+        const closes = bars.map(b => Number(b.c));
+        const atr = atrWilder(bars, 14);
+        const sma20 = sma(closes, 20);
+        const sma50 = sma(closes, 50);
+        const sma200 = sma(closes, 200);
+        const swing = swingLow(bars, 20);
+        const price = isFinite(s.price) && s.price > 0 ? s.price : Number(last.c);
+
+        if (!atr || !sma50) {
+          return {
+            valid: false,
+            reason: 'Need at least 50 daily bars for SMA50 and ATR(14).',
+            asOf: last && last.date,
+            bars: bars.length
+          };
+        }
+
+        const methods = [];
+        const addMethod = (key, label, support, stopMult) => {
+          if (support == null || !isFinite(support) || support <= 0) return;
+          const half = 0.5 * atr;
+          methods.push({
+            key, label, support, atr,
+            buyLow: support - half,
+            buyHigh: support + half,
+            stop: support - stopMult * atr
+          });
+        };
+        addMethod('sma20', 'SMA20 trend pullback', sma20, 1.5);
+        addMethod('sma50', 'SMA50 pullback', sma50, 1.5);
+        addMethod('swing', '20-day swing low', swing, 1.0);
+
+        if (methods.length < 2) {
+          return { valid: false, reason: 'Not enough valid support methods.', asOf: last.date, bars: bars.length };
+        }
+
+        const buyLow = median(methods.map(m => m.buyLow));
+        const buyHigh = median(methods.map(m => m.buyHigh));
+        const stop = median(methods.map(m => m.stop));
+        const mid = (buyLow + buyHigh) / 2;
+        const riskPct = ((mid - stop) / mid) * 100;
+        const rewardPct = isFinite(s.targetSell) ? ((s.targetSell - mid) / mid) * 100 : null;
+        const position = price > buyHigh ? 'above' : price < buyLow ? 'below' : 'in';
+
+        return {
+          valid: true,
+          asOf: last.date,
+          bars: bars.length,
+          source: dataCfg.provider === 'alphavantage' ? 'Alpha Vantage daily bars' : 'Finnhub daily candles',
+          price,
+          atr,
+          sma20, sma50, sma200, swingLow: swing,
+          methods,
+          buyLow, buyHigh, stop, mid,
+          riskPct,
+          rewardPct,
+          rewardRisk: rewardPct == null || riskPct <= 0 ? null : rewardPct / riskPct,
+          position,
+          trend: sma200 ? (price >= sma200 ? 'uptrend' : 'downtrend') : null
+        };
+      }
+
+      async function fetchDailyBars(s) {
+        const sym = encodeURIComponent(s.ticker);
+        if (dataCfg.provider === 'alphavantage') {
+          const key = encodeURIComponent(String(dataCfg.avKey || '').trim());
+          const url = `https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=${sym}&outputsize=compact&apikey=${key}`;
+          const j = await httpJsonRetry(url);
+          if (j['Error Message'] || j['Note'] || j['Information']) {
+            throw new Error(j['Error Message'] || j['Note'] || j['Information'] || 'Daily bars unavailable');
+          }
+          const ts = j['Time Series (Daily)'];
+          if (!ts || typeof ts !== 'object') throw new Error('No daily time series returned');
+          return Object.keys(ts).sort().slice(-120).map(d => ({
+            date: d,
+            o: Number(ts[d]['1. open']),
+            h: Number(ts[d]['2. high']),
+            l: Number(ts[d]['3. low']),
+            c: Number(ts[d]['4. close'])
+          })).filter(b => [b.o, b.h, b.l, b.c].every(isFinite));
+        }
+
+        const key = encodeURIComponent(String(dataCfg.finnhubKey || '').trim());
+        const to = Math.floor(Date.now() / 1000);
+        const from = to - 420 * 86400;
+        const url = `https://finnhub.io/api/v1/stock/candle?symbol=${sym}&resolution=D&from=${from}&to=${to}&token=${key}`;
+        const j = await httpJsonRetry(url);
+        if (j.s === 'no_data' || !Array.isArray(j.c) || !j.c.length) {
+          throw new Error('No daily candles returned');
+        }
+        const out = [];
+        for (let i = 0; i < j.c.length; i++) {
+          const d = new Date(j.t[i] * 1000);
+          out.push({
+            date: d.toISOString().slice(0, 10),
+            o: j.o[i], h: j.h[i], l: j.l[i], c: j.c[i]
+          });
+        }
+        return out.filter(b => [b.o, b.h, b.l, b.c].every(isFinite));
+      }
+
+      async function ensureDerived(s, opts) {
+        opts = opts || {};
+        const day = todayKey();
+        if (!opts.force) {
+          if (s.derived && s.derived.valid && s.derived.fetchedDay === day) return s.derived;
+          const cached = derivedCache[s.ticker];
+          if (cached && cached.fetchedDay === day) {
+            s.derived = cached;
+            return cached;
+          }
+        }
+        const bars = await fetchDailyBars(s);
+        const d = computeDerived(bars, s);
+        d.fetchedDay = day;
+        d.fetchedAt = new Date().toISOString();
+        s.derived = d;
+        derivedCache[s.ticker] = d;
+        saveDerivedCache();
+        return d;
+      }
+
+      function stashModelLevels(s) {
+        if (s.modelBuyLow == null) {
+          s.modelBuyLow = s.buyLow;
+          s.modelBuyHigh = s.buyHigh;
+          s.modelStopLoss = s.stopLoss;
+        }
+      }
+      function refreshDerivedMetrics(s, d) {
+        if (!d || !d.valid) return;
+        const mid = (d.buyLow + d.buyHigh) / 2;
+        d.mid = mid;
+        d.riskPct = ((mid - d.stop) / mid) * 100;
+        d.rewardPct = isFinite(s.targetSell) ? ((s.targetSell - mid) / mid) * 100 : null;
+        d.rewardRisk = d.rewardPct == null || d.riskPct <= 0 ? null : d.rewardPct / d.riskPct;
+        d.targetForReward = s.targetSell;
+        d.targetLiveForReward = !!s.targetLive;
+        if (isFinite(s.price) && s.price > 0) {
+          d.price = s.price;
+          d.position = s.price > d.buyHigh ? 'above' : s.price < d.buyLow ? 'below' : 'in';
+        }
+      }
+      function applyDerivedLevels(s) {
+        stashModelLevels(s);
+        const d = s.derived;
+        if (dataCfg.derived && d && d.valid) {
+          refreshDerivedMetrics(s, d);
+          s.buyLow = d.buyLow;
+          s.buyHigh = d.buyHigh;
+          s.stopLoss = d.stop;
+          s.levelsSource = 'derived';
+        } else {
+          s.buyLow = s.modelBuyLow;
+          s.buyHigh = s.modelBuyHigh;
+          s.stopLoss = s.modelStopLoss;
+          s.levelsSource = 'model';
+        }
+      }
+      function applyAllDerived() {
+        ALL_STOCKS.forEach(applyDerivedLevels);
+      }
+
+      async function loadDerivedForAll(opts) {
+        opts = opts || {};
+        const results = { ok: 0, invalid: 0, fail: 0 };
+        await mapPool(ALL_STOCKS, opts.concurrency || 2, async (s) => {
+          try {
+            const d = await ensureDerived(s, { force: !!opts.force });
+            if (d && d.valid) results.ok++;
+            else results.invalid++;
+          } catch (e) {
+            results.fail++;
+            s.derivedError = e.message;
+          } finally {
+            dataProgress.done++;
+            updateDataUI();
+          }
+        });
+        applyAllDerived();
+        saveDerivedCache();
+        return results;
+      }
+
+      async function refreshDerivedAll(opts) {
+        opts = opts || {};
+        if (!hasApiKey()) {
+          showToast('Add a data-provider key before updating derived levels.');
+          return null;
+        }
+        if (dataBusy && !opts.inside) return null;
+        const wasBusy = dataBusy;
+        if (!opts.inside) dataBusy = true;
+        dataProgress = { done: 0, total: ALL_STOCKS.length };
+        updateDataUI();
+        try {
+          const r = await loadDerivedForAll({ force: !!opts.force, concurrency: 2 });
+          if (!opts.inside) {
+            showToast(`Derived levels: ${r.ok} ready, ${r.invalid} insufficient data, ${r.fail} failed.`);
+          }
+          return r;
+        } finally {
+          if (!opts.inside) {
+            dataBusy = wasBusy;
+            updateDataUI();
+            refreshCurrentView();
+            if (state.activeTicker) openDrawer(state.activeTicker);
+          }
+        }
+      }
+
+      async function toggleDerived(on) {
+        dataCfg.derived = !!on;
+        saveDataCfg();
+        updateDerivedToggleUI();
+        applyAllDerived();
+        refreshCurrentView();
+        if (state.activeTicker) openDrawer(state.activeTicker);
+        if (dataCfg.derived && hasApiKey()) {
+          await refreshDerivedAll({ force: true });
+        } else if (dataCfg.derived) {
+          showToast('Derived levels need an API key; model levels remain active until daily bars load.');
+        }
+      }
+
+      // ---- Finnhub: quote + metrics + price target (bulk) ----
+      async function fetchFinnhub(s) {
+        const key = encodeURIComponent(String(dataCfg.finnhubKey || '').trim());
+        const base = 'https://finnhub.io/api/v1';
+        const sym = encodeURIComponent(s.ticker);
+        const [q, m, t] = await Promise.allSettled([
+          httpJsonRetry(`${base}/quote?symbol=${sym}&token=${key}`),
+          httpJsonRetry(`${base}/stock/metric?symbol=${sym}&metric=all&token=${key}`),
+          httpJsonRetry(`${base}/stock/price-target?symbol=${sym}&token=${key}`)
+        ]);
+        const now = new Date().toISOString();
+        const patch = { status: 'partial', provider: 'Finnhub', at: now, meta: { provider: 'Finnhub', at: now } };
+        let got = false;
+
+        if (q.status === 'fulfilled' && q.value) {
+          const price = pickNum(q.value, ['c']);
+          const pc = pickNum(q.value, ['pc']);
+          if (price > 0) { patch.price = price; got = true; }
+          if (pc != null && price > 0) patch.changePct = ((price - pc) / pc) * 100;
+          patch.prevClose = pc;
+        }
+        if (m.status === 'fulfilled' && m.value && m.value.metric) {
+          const mm = m.value.metric;
+          const mc = pickNum(mm, ['marketCapitalization']); // millions USD
+          if (mc != null) patch.marketCapB = mc / 1000;
+          patch.revGrowth = pickNum(mm, ['revenueGrowthTTMYoy', 'revenueGrowthQuarterlyYoy']);
+          patch.epsGrowth = pickNum(mm, ['epsGrowthTTMYoy', 'epsGrowthQuarterlyYoy']);
+          const fpe = pickNum(mm, ['peForwardAnnual', 'forwardPE', 'peNormalizedAnnual']);
+          const ttm = pickNum(mm, ['peTTM', 'peBasicExclExtraTTM']);
+          if (fpe != null) patch.peLabel = fpe.toFixed(1) + 'x Fwd';
+          else if (ttm != null) patch.peLabel = ttm.toFixed(1) + 'x TTM';
+          patch.low52 = pickNum(mm, ['52WeekLow', 'fiftyTwoWeekLow']);
+          patch.high52 = pickNum(mm, ['52WeekHigh', 'fiftyTwoWeekHigh']);
+          got = true;
+        }
+        if (t.status === 'fulfilled' && t.value) {
+          const tv = t.value;
+          patch.targetMean = pickNum(tv, ['targetMean']);
+          patch.targetMedian = pickNum(tv, ['targetMedian']);
+          patch.targetHigh = pickNum(tv, ['targetHigh']);
+          patch.targetLow = pickNum(tv, ['targetLow']);
+          patch.analysts = pickNum(tv, ['numberAnalysts', 'numberOfAnalysts']);
+          patch.targetUpdated = tv.lastUpdated || null;
+          patch.targetLive = (patch.targetMean != null || patch.targetMedian != null);
+          if (patch.targetLive) got = true;
+        }
+
+        if (!got) {
+          const reason = [q, m, t].find(r => r.status === 'rejected');
+          const msg = reason && reason.reason ? reason.reason.message : 'No data returned';
+          patch.status = 'error';
+          patch.error = msg;
+          patch.meta.error = msg;
+          return { patch, error: msg };
+        }
+        patch.status = (patch.price != null && patch.targetLive) ? 'live' : 'partial';
+        return { patch };
+      }
+
+      // ---- Alpha Vantage: quote only in bulk (free quota) ----
+      async function fetchAVQuote(s) {
+        const key = encodeURIComponent(String(dataCfg.avKey || '').trim());
+        const url = `https://www.alphavantage.co/query?function=GLOBAL_QUOTE&symbol=${encodeURIComponent(s.ticker)}&apikey=${key}`;
+        const j = await httpJsonRetry(url);
+        const g = j['Global Quote'];
+        if (!g) {
+          const msg = j['Note'] || j['Information'] || 'No quote (check API key or daily quota)';
+          throw new Error(msg);
+        }
+        const price = pickNum(g, ['05. price']);
+        const pc = pickNum(g, ['08. previous close']);
+        const changePct = pickNum(g, ['10. change percent']); // already a number like 1.23
+        const now = new Date().toISOString();
+        return {
+          patch: {
+            status: price > 0 ? 'partial' : 'error',
+            provider: 'Alpha Vantage', at: now,
+            price, prevClose: pc, changePct,
+            targetLive: false,
+            targetNote: 'Consensus target unavailable from Alpha Vantage; showing prior / sample target.',
+            meta: { provider: 'Alpha Vantage', at: now, targetNote: 'Consensus target unavailable from Alpha Vantage.' }
+          }
+        };
+      }
+
+      // ---- On-demand: Alpha Vantage fundamentals + estimates ----
+      async function fetchAVFundamentals(s) {
+        const key = encodeURIComponent(String(dataCfg.avKey || '').trim());
+        const sym = encodeURIComponent(s.ticker);
+        const [ovR, estR] = await Promise.allSettled([
+          httpJsonRetry(`https://www.alphavantage.co/query?function=OVERVIEW&symbol=${sym}&apikey=${key}`),
+          httpJsonRetry(`https://www.alphavantage.co/query?function=ANALYST_ESTIMATES&symbol=${sym}&apikey=${key}`)
+        ]);
+        const patch = { fundamentalsLoaded: true, provider: 'Alpha Vantage', meta: { provider: 'Alpha Vantage' } };
+        if (ovR.status === 'fulfilled' && ovR.value && ovR.value.Symbol) {
+          const ov = ovR.value;
+          const mc = pickNum(ov, ['MarketCapitalization']); // USD
+          if (mc != null) patch.marketCapB = mc / 1e9;
+          patch.low52 = pickNum(ov, ['52WeekLow']);
+          patch.high52 = pickNum(ov, ['52WeekHigh']);
+          const fpe = pickNum(ov, ['ForwardPE']);
+          const pe = pickNum(ov, ['PERatio']);
+          if (fpe != null && fpe > 0) patch.peLabel = fpe.toFixed(1) + 'x Fwd';
+          else if (pe != null && pe > 0) patch.peLabel = pe.toFixed(1) + 'x TTM';
+          // Alpha Vantage reports YoY growth as a decimal fraction (0.047 = 4.7%)
+          const revFrac = pickNum(ov, ['QuarterlyRevenueGrowthYOY']);
+          const epsFrac = pickNum(ov, ['QuarterlyEarningsGrowthYOY']);
+          patch.revGrowth = revFrac == null ? null : revFrac * 100;
+          patch.epsGrowth = epsFrac == null ? null : epsFrac * 100;
+          const revTTM = pickNum(ov, ['RevenueTTM']);
+          if (estR.status === 'fulfilled' && Array.isArray(estR.value.Estimates) && estR.value.Estimates.length) {
+            const est = estR.value.Estimates;
+            patch.estimates = est.slice(0, 2).map(e => ({
+              fiscalYear: e.fiscalYear, fiscalQuarter: e.fiscalQuarter,
+              eps: pickNum(e, ['estimatedEPS']),
+              revenue: pickNum(e, ['estimatedRevenue']),
+              analysts: pickNum(e, ['numberOfAnalysts'])
+            }));
+            const nextRev = pickNum(est[0], ['estimatedRevenue']);
+            if (revTTM && nextRev) patch.fwdRevGrowth = ((nextRev / revTTM) - 1) * 100;
+          }
+        } else {
+          const reason = ovR.reason || (estR.status === 'rejected' ? estR.reason : null);
+          if (reason) patch.error = reason.message;
+        }
+        return patch;
+      }
+
+      // ---- On-demand: Finnhub ratings + weekly candles ----
+      async function fetchFinnhubExtras(s) {
+        const key = encodeURIComponent(String(dataCfg.finnhubKey || '').trim());
+        const base = 'https://finnhub.io/api/v1';
+        const sym = encodeURIComponent(s.ticker);
+        const to = Math.floor(Date.now() / 1000);
+        const from = to - 420 * 86400;
+        const [recR, candleR] = await Promise.allSettled([
+          httpJsonRetry(`${base}/stock/recommendation?symbol=${sym}&token=${key}`),
+          httpJsonRetry(`${base}/stock/candle?symbol=${sym}&resolution=M&from=${from}&to=${to}&token=${key}`)
+        ]);
+        const patch = { provider: 'Finnhub', meta: { provider: 'Finnhub' } };
+        if (recR.status === 'fulfilled' && Array.isArray(recR.value) && recR.value.length) {
+          const r = recR.value[0];
+          patch.ratings = [{
+            period: r.period,
+            strongBuy: pickNum(r, ['strongBuy']) || 0,
+            buy: pickNum(r, ['buy']) || 0,
+            hold: pickNum(r, ['hold']) || 0,
+            sell: pickNum(r, ['sell']) || 0,
+            strongSell: pickNum(r, ['strongSell']) || 0
+          }];
+        }
+        if (candleR.status === 'fulfilled' && candleR.value && candleR.value.s === 'ok' && Array.isArray(candleR.value.c)) {
+          const n = Math.min(12, candleR.value.c.length);
+          patch.history = candleR.value.c.slice(-n);
+          patch.historyDates = (candleR.value.t || []).slice(-n);
+        }
+        if (recR.status === 'rejected' && candleR.status === 'rejected') {
+          patch.error = (recR.reason && recR.reason.message) || 'Details unavailable';
+        }
+        return patch;
+      }
+
+      async function refreshAll(opts) {
+        opts = opts || {};
+        if (dataBusy) return;
+        if (dataCfg.provider === 'offline' || !hasApiKey()) {
+          openDataModal();
+          showToast('Add a free API key in Data settings to enable live quotes.');
+          return;
+        }
+        dataBusy = true;
+        const seq = ++dataSeq;
+        dataProgress = { done: 0, total: ALL_STOCKS.length };
+        updateDataUI();
+        showToast(`Fetching live data for ${ALL_STOCKS.length} tickers…`);
+
+        const errors = [];
+        await mapPool(ALL_STOCKS, 3, async (s) => {
+          try {
+            const res = dataCfg.provider === 'finnhub'
+              ? await fetchFinnhub(s)
+              : await fetchAVQuote(s);
+            applyLive(s, res.patch);
+            if (res.error) errors.push(`${s.ticker}: ${res.error}`);
+          } catch (e) {
+            s.dataStatus = 'error';
+            s.live = Object.assign({}, s.live || {}, { error: e.message, provider: providerName(), at: new Date().toISOString() });
+            s._lastPatch = Object.assign({}, s._lastPatch || {}, { status: 'error', error: e.message, provider: providerName(), at: new Date().toISOString(), meta: { provider: providerName(), at: new Date().toISOString(), error: e.message } });
+            errors.push(`${s.ticker}: ${e.message}`);
+          } finally {
+            dataProgress.done++;
+            updateDataUI();
+          }
+        });
+
+        if (seq !== dataSeq) { dataBusy = false; return; }
+
+        if (dataCfg.derived) {
+          dataProgress = { done: 0, total: ALL_STOCKS.length };
+          updateDataUI();
+          try {
+            await loadDerivedForAll({ force: false, concurrency: 2 });
+          } catch (e) {
+            errors.push('Derived levels: ' + e.message);
+          }
+          if (seq !== dataSeq) { dataBusy = false; return; }
+        }
+
+        lastRefreshAt = new Date().toISOString();
+        saveCache();
+        dataBusy = false;
+        updateDataUI();
+        refreshCurrentView();
+        if (state.activeTicker) openDrawer(state.activeTicker);
+
+        const c = statusCounts();
+        if (errors.length) {
+          showToast(`Updated · ${c.live} live, ${c.partial} partial, ${c.error} failed`);
+        } else {
+          showToast(`Live data updated for ${ALL_STOCKS.length} tickers`);
+        }
+      }
+
+      function statusCounts() {
+        const c = { live: 0, partial: 0, error: 0, sample: 0 };
+        ALL_STOCKS.forEach(s => { c[s.dataStatus || 'sample'] = (c[s.dataStatus || 'sample'] || 0) + 1; });
+        return c;
+      }
+
+      // ---- UI: banner, pill, refresh button ----
+      function updateDataUI() {
+        const pill = document.getElementById('data-status-pill');
+        const dot = document.getElementById('data-status-dot');
+        const label = document.getElementById('data-status-label');
+        const text = document.getElementById('data-banner-text');
+        const icon = document.getElementById('data-banner-icon');
+        const btn = document.getElementById('data-refresh-btn');
+        const btnLabel = document.getElementById('data-refresh-label');
+        const btnIcon = document.getElementById('data-refresh-icon');
+        if (!pill) return;
+
+        const c = statusCounts();
+        const time = lastRefreshAt ? new Date(lastRefreshAt).toLocaleTimeString() : '';
+        let dotCls = 'bg-slate-500', pillCls = 'border-slate-700 text-slate-400', labelTxt = 'Sample';
+        let bannerHtml = '';
+
+        if (dataBusy) {
+          dotCls = 'bg-indigo-400 animate-pulse';
+          pillCls = 'border-indigo-500/50 text-indigo-300';
+          labelTxt = `Updating ${dataProgress.done}/${dataProgress.total}`;
+          bannerHtml = `<strong class="text-indigo-300">Fetching live data from ${providerName()}…</strong>`;
+        } else if (dataCfg.provider === 'offline' || !hasApiKey()) {
+          dotCls = 'bg-amber-400';
+          pillCls = 'border-amber-500/40 text-amber-300';
+          labelTxt = 'Sample';
+          bannerHtml = `<strong class="text-slate-200">Illustrative sample data:</strong> add a free ${dataCfg.provider === 'alphavantage' ? 'Alpha Vantage' : 'Finnhub'} API key in <strong class="text-slate-200">Data settings</strong> to load live quotes, analyst targets and fundamentals. Screening only — not financial advice.`;
+        } else if (lastRefreshAt) {
+          const ok = c.live + c.partial;
+          dotCls = c.error && ok === 0 ? 'bg-rose-400' : 'bg-emerald-400';
+          pillCls = c.error && ok === 0 ? 'border-rose-500/40 text-rose-300' : 'border-emerald-500/40 text-emerald-300';
+          labelTxt = `Live · ${time}`;
+          bannerHtml = `<strong class="text-emerald-300">${providerName()} · updated ${time}</strong> — ${c.live} fully live, ${c.partial} partial${c.error ? `, ${c.error} failed` : ''}. Targets are analyst consensus; the growth score is computed from reported fundamentals.`;
+        } else {
+          dotCls = 'bg-indigo-400';
+          pillCls = 'border-indigo-500/40 text-indigo-300';
+          labelTxt = 'Ready';
+          bannerHtml = `<strong class="text-indigo-300">Key saved.</strong> Click <strong class="text-slate-200">Refresh</strong> to load live quotes and analyst targets from ${providerName()}.`;
+        }
+
+        dot.className = 'w-1.5 h-1.5 rounded-full ' + dotCls;
+        pill.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border bg-slate-950/60 font-medium ' + pillCls;
+        label.textContent = labelTxt;
+        text.innerHTML = bannerHtml;
+        if (icon) icon.className = 'w-4 h-4 shrink-0 ' + (dataBusy ? 'text-indigo-400' : (lastRefreshAt && hasApiKey() ? 'text-emerald-400' : 'text-amber-400'));
+
+        if (btn) {
+          btn.disabled = dataBusy;
+          btn.classList.toggle('opacity-60', dataBusy);
+          if (btnLabel) btnLabel.textContent = dataBusy ? 'Updating…' : 'Refresh';
+          if (btnIcon) btnIcon.classList.toggle('animate-spin', dataBusy);
+        }
+        updateDerivedToggleUI();
+      }
+
+      function updateDerivedToggleUI() {
+        const btn = document.getElementById('derived-toggle-btn');
+        const label = document.getElementById('derived-toggle-label');
+        if (!btn || !label) return;
+        const on = !!dataCfg.derived;
+        label.textContent = on ? 'Levels: Derived' : 'Levels: Model';
+        btn.title = on
+          ? 'Derived ATR/SMA buy zone and stop are active. Click to switch back to model levels.'
+          : 'Switch to objective ATR/SMA-derived buy zones and stop losses (daily OHLC required).';
+        btn.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border transition-colors font-semibold ' +
+          (on
+            ? 'border-indigo-500/60 bg-indigo-500/15 text-indigo-200 hover:border-indigo-400'
+            : 'border-slate-700 bg-slate-950/60 text-slate-300 hover:border-indigo-500 hover:text-white');
+        btn.disabled = dataBusy;
+        btn.classList.toggle('opacity-60', dataBusy);
+      }
+
+      // ---- Settings modal ----
+      function openDataModal() {
+        const m = document.getElementById('data-modal-backdrop');
+        if (!m) return;
+        document.querySelectorAll('input[name="data-provider"]').forEach(r => { r.checked = r.value === dataCfg.provider; });
+        const fk = document.getElementById('cfg-finnhub-key');
+        const ak = document.getElementById('cfg-av-key');
+        if (fk) fk.value = dataCfg.finnhubKey || '';
+        if (ak) ak.value = dataCfg.avKey || '';
+        const am = document.getElementById('cfg-automin');
+        if (am) am.value = String(dataCfg.autoMin || 0);
+        const dm = document.getElementById('cfg-derived');
+        if (dm) dm.checked = !!dataCfg.derived;
+        toggleProviderFields();
+        m.classList.remove('hidden');
+        m.classList.add('flex');
+      }
+      function closeDataModal() {
+        const m = document.getElementById('data-modal-backdrop');
+        if (!m) return;
+        m.classList.add('hidden');
+        m.classList.remove('flex');
+      }
+      function toggleProviderFields(p) {
+        p = p || dataCfg.provider;
+        const f = document.getElementById('cfg-finnhub');
+        const a = document.getElementById('cfg-av');
+        if (f) f.classList.toggle('hidden', p !== 'finnhub');
+        if (a) a.classList.toggle('hidden', p !== 'alphavantage');
+      }
+      function appendDataLog(msg, kind) {
+        const log = document.getElementById('data-log');
+        if (!log) return;
+        log.classList.remove('hidden');
+        const row = document.createElement('div');
+        row.className = kind === 'error' ? 'text-rose-300' : kind === 'ok' ? 'text-emerald-300' : 'text-slate-400';
+        row.textContent = new Date().toLocaleTimeString() + ' — ' + msg;
+        log.prepend(row);
+      }
+
+      function wireDataUI() {
+        const openBtn = document.getElementById('data-settings-btn');
+        const refreshBtn = document.getElementById('data-refresh-btn');
+        const closeBtn = document.getElementById('data-modal-close');
+        const cancelBtn = document.getElementById('data-modal-cancel');
+        const saveBtn = document.getElementById('data-save-refresh');
+        const backdrop = document.getElementById('data-modal-backdrop');
+        if (openBtn) openBtn.addEventListener('click', openDataModal);
+        if (refreshBtn) refreshBtn.addEventListener('click', () => refreshAll());
+        const derivedBtn = document.getElementById('derived-toggle-btn');
+        if (derivedBtn) derivedBtn.addEventListener('click', () => toggleDerived(!dataCfg.derived));
+        if (closeBtn) closeBtn.addEventListener('click', closeDataModal);
+        if (cancelBtn) cancelBtn.addEventListener('click', closeDataModal);
+        if (backdrop) backdrop.addEventListener('click', e => { if (e.target === backdrop) closeDataModal(); });
+        document.querySelectorAll('input[name="data-provider"]').forEach(r => {
+          r.addEventListener('change', () => { toggleProviderFields(r.value); });
+        });
+        document.addEventListener('keydown', e => {
+          if (e.key === 'Escape') {
+            const m = document.getElementById('data-modal-backdrop');
+            if (m && !m.classList.contains('hidden')) closeDataModal();
+          }
+        });
+        if (saveBtn) saveBtn.addEventListener('click', () => {
+          const checked = document.querySelector('input[name="data-provider"]:checked');
+          if (checked) dataCfg.provider = checked.value;
+          dataCfg.finnhubKey = (document.getElementById('cfg-finnhub-key') || {}).value || '';
+          dataCfg.avKey = (document.getElementById('cfg-av-key') || {}).value || '';
+          dataCfg.autoMin = Number((document.getElementById('cfg-automin') || {}).value) || 0;
+          dataCfg.derived = !!(document.getElementById('cfg-derived') || {}).checked;
+          saveDataCfg();
+          scheduleAuto();
+          applyAllDerived();
+          closeDataModal();
+          updateDataUI();
+          refreshCurrentView();
+          if (state.activeTicker) openDrawer(state.activeTicker);
+          if (dataCfg.provider === 'offline' || !hasApiKey()) {
+            showToast(dataCfg.derived
+              ? 'Settings saved. Derived levels need an API key; model levels remain active.'
+              : 'Settings saved — sample data remains active.');
+          } else {
+            refreshAll();
+          }
+        });
+      }
+
+      function scheduleAuto() {
+        if (dataTimer) { clearInterval(dataTimer); dataTimer = null; }
+        const min = Number(dataCfg.autoMin) || 0;
+        if (min > 0 && hasApiKey()) {
+          dataTimer = setInterval(() => { if (!dataBusy) refreshAll({ auto: true }); }, min * 60000);
+        }
+      }
+
+      // ---- Drawer: analyst consensus, growth components, estimates ----
+      function renderAnalystBlock(s) {
+        const body = document.getElementById('detail-analyst-body');
+        const asof = document.getElementById('detail-analyst-asof');
+        const src = document.getElementById('detail-source');
+        const fetchBtn = document.getElementById('detail-fetch-live');
+        const badge = document.getElementById('detail-live-badge');
+        if (!body) return;
+
+        // Live badge in header
+        if (badge) {
+          if (s.dataStatus === 'live') {
+            badge.textContent = 'Live';
+            badge.className = 'px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full border bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+            badge.classList.remove('hidden');
+          } else if (s.dataStatus === 'partial') {
+            badge.textContent = 'Partial';
+            badge.className = 'px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full border bg-amber-500/15 text-amber-300 border-amber-500/30';
+            badge.classList.remove('hidden');
+          } else if (s.dataStatus === 'error') {
+            badge.textContent = 'Error';
+            badge.className = 'px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full border bg-rose-500/15 text-rose-300 border-rose-500/30';
+            badge.classList.remove('hidden');
+          } else {
+            badge.classList.add('hidden');
+          }
+        }
+
+        const cell = (label, val, cls) => `
+          <div class="rounded-lg bg-slate-950 border border-slate-800 px-2.5 py-2">
+            <div class="text-[10px] uppercase tracking-wide text-slate-500">${label}</div>
+            <div class="text-sm font-bold ${cls || 'text-white'} mt-0.5">${val}</div>
+          </div>`;
+
+        let grid = '';
+        if (s.targetLive) {
+          grid += cell('Consensus Target', fmtPrice(s.targetSell), 'text-emerald-400');
+          grid += cell('Analyst High', fmtPrice(s.bullTarget), 'text-emerald-300');
+          grid += cell('Analyst Low', s.targetLow != null ? fmtPrice(s.targetLow) : '—', 'text-rose-300');
+          grid += cell('Analysts', s.analysts != null ? s.analysts : '—', 'text-indigo-300');
+        } else {
+          grid += cell('Target', fmtPrice(s.targetSell) + ' *', 'text-slate-300');
+          grid += cell('High / Bull', fmtPrice(s.bullTarget) + ' *', 'text-slate-300');
+          grid += cell('Analysts', '—', 'text-slate-500');
+          grid += cell('Status', 'Sample', 'text-amber-300');
+        }
+
+        let ratings = '';
+        if (s.ratings && s.ratings[0]) {
+          const r = s.ratings[0];
+          const total = (r.strongBuy || 0) + (r.buy || 0) + (r.hold || 0) + (r.sell || 0) + (r.strongSell || 0);
+          const seg = (v, color, label) => total ? `<div title="${label}: ${v}" style="width:${(v / total) * 100}%" class="h-full ${color}"></div>` : '';
+          ratings = `
+            <div>
+              <div class="flex h-2 rounded-full overflow-hidden bg-slate-800">
+                ${seg(r.strongBuy, 'bg-emerald-500', 'Strong buy')}
+                ${seg(r.buy, 'bg-emerald-400/70', 'Buy')}
+                ${seg(r.hold, 'bg-amber-400/70', 'Hold')}
+                ${seg(r.sell, 'bg-rose-400/70', 'Sell')}
+                ${seg(r.strongSell, 'bg-rose-500', 'Strong sell')}
+              </div>
+              <div class="flex flex-wrap gap-x-3 gap-y-1 mt-1.5 text-[10px] text-slate-400">
+                <span class="text-emerald-300">Strong Buy ${r.strongBuy || 0}</span>
+                <span class="text-emerald-400">Buy ${r.buy || 0}</span>
+                <span class="text-amber-300">Hold ${r.hold || 0}</span>
+                <span class="text-rose-300">Sell ${r.sell || 0}</span>
+                <span class="text-rose-400">Strong Sell ${r.strongSell || 0}</span>
+              </div>
+            </div>`;
+        }
+
+        const comp = [];
+        comp.push(`Revenue YoY <strong class="text-indigo-300">${fmtPct(s.revGrowth)}</strong>`);
+        if (s.epsGrowth != null) comp.push(`EPS YoY <strong class="text-indigo-300">${fmtPct(s.epsGrowth)}</strong>`);
+        if (s.fwdRevGrowth != null) comp.push(`Forward revenue YoY <strong class="text-indigo-300">${fmtPct(s.fwdRevGrowth)}</strong>`);
+        if (s.scoreParts) {
+          comp.push(`Computed growth score <strong class="text-violet-300">${s.growthScore}/100</strong> <span class="text-slate-500">(rev 45% · EPS 35% · fwd 20%)</span>`);
+        }
+        const compHtml = comp.length ? `<div class="grid grid-cols-1 gap-1 text-[11px] text-slate-400">${comp.map(c => `<div>${c}</div>`).join('')}</div>` : '';
+
+        let estHtml = '';
+        if (s.estimates && s.estimates.length) {
+          estHtml = `<div class="rounded-lg bg-slate-950 border border-slate-800 p-2.5">
+            <div class="text-[10px] uppercase tracking-wide text-slate-500 mb-1.5">Analyst estimates (next fiscal periods)</div>
+            <div class="space-y-1">${s.estimates.map(e => `
+              <div class="flex items-center justify-between text-[11px]">
+                <span class="text-slate-400">${e.fiscalQuarter || ''} ${e.fiscalYear || ''}</span>
+                <span class="text-slate-200">EPS ${e.eps != null ? '$' + Number(e.eps).toFixed(2) : '—'} · Rev ${e.revenue != null ? '$' + (e.revenue / 1e9).toFixed(1) + 'B' : '—'}</span>
+              </div>`).join('')}
+            </div>
+          </div>`;
+        }
+
+        body.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${grid}</div>
+          ${ratings}
+          ${compHtml}
+          ${estHtml}
+          ${!s.targetLive ? '<p class="text-[10px] text-slate-500">* Illustrative / prior target. Connect Finnhub for consensus analyst targets.</p>' : ''}
+        `;
+
+        if (asof) asof.textContent = s.targetUpdated ? `As of ${s.targetUpdated}` : (s.live && s.live.at ? new Date(s.live.at).toLocaleString() : '');
+        if (src) {
+          if (s.live && s.live.provider) {
+            src.textContent = `${s.live.provider}${s.live.at ? ' · ' + new Date(s.live.at).toLocaleString() : ''}${s.live.error ? ' · ' + s.live.error : ''}`;
+          } else {
+            src.textContent = 'Built-in illustrative sample — not a live quote.';
+          }
+        }
+
+        const need = hasApiKey() && (
+          (dataCfg.provider === 'finnhub' && (!s.ratings || !s.historyDates)) ||
+          (dataCfg.provider === 'alphavantage' && !s.fundamentalsLoaded)
+        );
+        if (fetchBtn) {
+          fetchBtn.classList.toggle('hidden', !need);
+          fetchBtn.disabled = false;
+          const loaded = s.ratings || s.fundamentalsLoaded;
+          const loadLabel = dataCfg.provider === 'alphavantage' ? 'Load fundamentals & estimates' : 'Load ratings & history';
+          fetchBtn.textContent = loaded ? 'Reload details' : loadLabel;
+        }
+      }
+
+      async function loadExtrasForActive() {
+        const ticker = state.activeTicker;
+        const s = ticker ? findStock(ticker) : null;
+        if (!s) return;
+        const btn = document.getElementById('detail-fetch-live');
+        if (btn) { btn.disabled = true; btn.textContent = 'Loading…'; }
+        try {
+          const patch = dataCfg.provider === 'alphavantage'
+            ? await fetchAVFundamentals(s)
+            : await fetchFinnhubExtras(s);
+          applyLive(s, patch);
+          saveCache();
+          renderAnalystBlock(s);
+          if (dataCfg.derived && hasApiKey()) {
+            try {
+              await ensureDerived(s, { force: false });
+              applyDerivedLevels(s);
+              saveDerivedCache();
+            } catch (de) {
+              s.derived = { valid: false, reason: de.message || 'Daily bars unavailable', bars: 0 };
+              applyDerivedLevels(s);
+            }
+          }
+          updateDataUI();
+          showToast(`${s.ticker}: live details loaded`);
+          openDrawer(s.ticker);
+        } catch (e) {
+          showToast('Could not load details: ' + (e.message || 'error'));
+          if (btn) { btn.disabled = false; btn.textContent = 'Retry'; }
+        }
+      }
+
+      // ---- Status dot / target tooltip used by table & cards ----
+      function statusDot(s) {
+        const map = {
+          live: ['bg-emerald-400', 'Live'],
+          partial: ['bg-amber-400', 'Partial data'],
+          error: ['bg-rose-400', 'Fetch error'],
+          sample: ['bg-slate-500', 'Illustrative sample']
+        };
+        const [cls, label] = map[s.dataStatus] || map.sample;
+        let tip = label;
+        if (s.live && s.live.provider) {
+          tip += ' · ' + s.live.provider;
+          if (s.live.at) tip += ' · ' + new Date(s.live.at).toLocaleTimeString();
+          if (s.live.error) tip += ' (' + s.live.error + ')';
+        }
+        return `<span title="${tip.replace(/"/g, '&quot;')}" class="inline-block w-1.5 h-1.5 rounded-full ${cls} align-middle mr-1.5"></span>`;
+      }
+      function targetTip(s) {
+        if (s.targetLive) {
+          const parts = ['Analyst consensus target'];
+          if (s.analysts != null) parts.push(s.analysts + ' analysts');
+          if (s.targetUpdated) parts.push('as of ' + s.targetUpdated);
+          if (s.live && s.live.provider) parts.push(s.live.provider);
+          return parts.join(' · ');
+        }
+        if (s.live && s.live.targetNote) return s.live.targetNote;
+        return 'Illustrative sample target (not live)';
+      }
+
+      function escAttr(v) {
+        return String(v == null ? '' : v)
+          .replace(/&/g, '&amp;').replace(/"/g, '&quot;')
+          .replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+      function levelsTip(s, kind) {
+        const d = s.derived;
+        if (s.levelsSource === 'derived' && d && d.valid) {
+          const methodText = d.methods.map(m =>
+            `${m.label}: support ${fmtPrice(m.support)}, zone ${fmtPrice(m.buyLow)}–${fmtPrice(m.buyHigh)}, stop ${fmtPrice(m.stop)}`
+          ).join('; ');
+          const base = `Derived from ${d.source} daily OHLC · ${d.bars} bars through ${d.asOf} · ATR14 ${d.atr.toFixed(2)}. ` +
+            methodText + `. Consensus is the median of method values.`;
+          const model = ` Built-in model fallback: ${fmtPrice(s.modelBuyLow)}–${fmtPrice(s.modelBuyHigh)} / stop ${fmtPrice(s.modelStopLoss)}.`;
+          if (kind === 'stop') {
+            return base + ` Consensus stop ${fmtPrice(d.stop)} (risk ${d.riskPct.toFixed(1)}% from zone midpoint; position: ${d.position}).` + model;
+          }
+          return base + ` Consensus buy zone ${fmtPrice(d.buyLow)}–${fmtPrice(d.buyHigh)}; current price is ${d.position} the zone.` + model;
+        }
+        return kind === 'stop'
+          ? 'Model-defined stop loss. Vendors do not publish standardized stops; enable Derived levels for ATR/SMA-based values.'
+          : 'Model-defined buy zone. Vendors do not publish standardized buy zones; enable Derived levels for ATR/SMA-based values.';
+      }
+      function derivedBadge() {
+        return '<span title="Derived from daily OHLC" class="ml-1 inline-flex items-center rounded px-1 py-px text-[9px] font-bold uppercase tracking-wide bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">D</span>';
+      }
+      function buyZoneCell(s, alignRight) {
+        const tip = escAttr(levelsTip(s, 'buy'));
+        const align = alignRight === false ? 'text-left' : 'text-right';
+        if (s.levelsSource === 'derived' && s.derived && s.derived.valid) {
+          return `<div class="leading-tight ${align}" title="${tip}">
+            <div class="font-semibold text-indigo-300 whitespace-nowrap">${fmtPrice(s.buyLow)}–${fmtPrice(s.buyHigh)}${derivedBadge()}</div>
+            <div class="text-[10px] text-slate-500 whitespace-nowrap">model ${fmtPrice(s.modelBuyLow)}–${fmtPrice(s.modelBuyHigh)}</div>
+          </div>`;
+        }
+        return `<span title="${tip}" class="font-semibold text-slate-200 whitespace-nowrap">${fmtPrice(s.buyLow)}–${fmtPrice(s.buyHigh)} <span class="text-slate-500">*</span></span>`;
+      }
+      function stopLossCell(s, alignRight) {
+        const tip = escAttr(levelsTip(s, 'stop'));
+        const align = alignRight === false ? 'text-left' : 'text-right';
+        if (s.levelsSource === 'derived' && s.derived && s.derived.valid) {
+          return `<div class="leading-tight ${align}" title="${tip}">
+            <div class="font-semibold text-rose-300 whitespace-nowrap">${fmtPrice(s.stopLoss)}${derivedBadge()}</div>
+            <div class="text-[10px] text-slate-500 whitespace-nowrap">model ${fmtPrice(s.modelStopLoss)}</div>
+          </div>`;
+        }
+        return `<span title="${tip}" class="font-semibold text-rose-300 whitespace-nowrap">${fmtPrice(s.stopLoss)} <span class="text-slate-500">*</span></span>`;
+      }
+      function positionLabel(pos) {
+        return { above: 'above', in: 'inside', below: 'below' }[pos] || '—';
+      }
+      function renderDerivedBlock(s) {
+        const card = document.getElementById('detail-derived-card');
+        const body = document.getElementById('detail-derived-body');
+        if (!card || !body) return;
+        if (!dataCfg.derived) {
+          card.classList.add('hidden');
+          return;
+        }
+        card.classList.remove('hidden');
+        const d = s.derived;
+        if (!d) {
+          body.innerHTML = `<p class="leading-relaxed">Daily OHLC levels are not loaded yet. ${hasApiKey() ? 'Use Recompute to calculate them.' : 'Add a provider key in Data Settings to calculate them.'} The built-in model levels remain active.</p>`;
+          return;
+        }
+        if (!d.valid) {
+          body.innerHTML = `
+            <p class="text-amber-300 font-semibold">Insufficient daily-bar data</p>
+            <p class="mt-1 leading-relaxed">${escAttr(d.reason || 'Derived levels are unavailable.')} ${d.bars ? `Received ${d.bars} bars through ${d.asOf || '—'}.` : ''}</p>
+            <p class="mt-2 text-slate-500">Model fallback: buy zone ${fmtPrice(s.modelBuyLow)}–${fmtPrice(s.modelBuyHigh)}, stop ${fmtPrice(s.modelStopLoss)}.</p>`;
+          return;
+        }
+        refreshDerivedMetrics(s, d);
+        const methodRows = d.methods.map(m => `
+          <tr class="border-t border-slate-800">
+            <td class="py-2 pr-2 text-slate-300">${escAttr(m.label)}</td>
+            <td class="py-2 px-2 text-right text-slate-400">${fmtPrice(m.support)}</td>
+            <td class="py-2 px-2 text-right text-indigo-300 whitespace-nowrap">${fmtPrice(m.buyLow)}–${fmtPrice(m.buyHigh)}</td>
+            <td class="py-2 pl-2 text-right text-rose-300">${fmtPrice(m.stop)}</td>
+          </tr>`).join('');
+        const trend = d.trend === 'uptrend' ? 'Above SMA200' : d.trend === 'downtrend' ? 'Below SMA200' : 'SMA200 unavailable';
+        body.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
+            <div class="rounded-lg bg-slate-950 border border-slate-800 p-2.5">
+              <div class="text-[10px] uppercase tracking-wide text-slate-500">Consensus zone</div>
+              <div class="text-sm font-bold text-indigo-300 mt-0.5">${fmtPrice(d.buyLow)}–${fmtPrice(d.buyHigh)}</div>
+            </div>
+            <div class="rounded-lg bg-slate-950 border border-slate-800 p-2.5">
+              <div class="text-[10px] uppercase tracking-wide text-slate-500">Consensus stop</div>
+              <div class="text-sm font-bold text-rose-300 mt-0.5">${fmtPrice(d.stop)}</div>
+            </div>
+            <div class="rounded-lg bg-slate-950 border border-slate-800 p-2.5">
+              <div class="text-[10px] uppercase tracking-wide text-slate-500">ATR14 / risk</div>
+              <div class="text-sm font-bold text-slate-200 mt-0.5">${fmtPrice(d.atr)} · ${d.riskPct.toFixed(1)}%</div>
+            </div>
+            <div class="rounded-lg bg-slate-950 border border-slate-800 p-2.5">
+              <div class="text-[10px] uppercase tracking-wide text-slate-500">Reward / risk · ${s.targetLive ? 'live target' : 'model target'}</div>
+              <div class="text-sm font-bold text-emerald-300 mt-0.5">${d.rewardRisk == null ? '—' : d.rewardRisk.toFixed(2) + ':1'}</div>
+            </div>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-[11px]">
+              <thead>
+                <tr class="text-slate-500">
+                  <th class="text-left font-medium py-1 pr-2">Method</th>
+                  <th class="text-right font-medium px-2">Support</th>
+                  <th class="text-right font-medium px-2">Buy band</th>
+                  <th class="text-right font-medium pl-2">Stop</th>
+                </tr>
+              </thead>
+              <tbody>${methodRows}</tbody>
+            </table>
+          </div>
+          <div class="mt-3 space-y-1 text-[11px] text-slate-500 leading-relaxed">
+            <p>Current price is <strong class="text-slate-300">${positionLabel(d.position)}</strong> the consensus zone; trend filter: <strong class="text-slate-300">${trend}</strong>.</p>
+            <p>Calculated from ${d.bars} daily bars through ${d.asOf} via ${escAttr(d.source)}. Buy band = support ±0.5×ATR14. SMA stops use support −1.5×ATR; swing-low stop uses support −1.0×ATR. Displayed levels are the median of valid method values.</p>
+            <p>Reward/risk uses ${s.targetLive ? 'the live consensus target' : 'the built-in model target'} and the derived midpoint-to-stop risk. This is a technical calculation, not a provider-published buy zone or stop loss.</p>
+            <p>Built-in model fallback: buy zone ${fmtPrice(s.modelBuyLow)}–${fmtPrice(s.modelBuyHigh)}, stop ${fmtPrice(s.modelStopLoss)}.</p>
+          </div>`;
+      }
+      async function refreshActiveDerived(force) {
+        const s = findStock(state.activeTicker);
+        if (!s) return;
+        if (!hasApiKey()) {
+          showToast('Add a provider key before loading derived daily bars.');
+          return;
+        }
+        const body = document.getElementById('detail-derived-body');
+        const card = document.getElementById('detail-derived-card');
+        if (body) body.innerHTML = '<p class="text-slate-400">Loading daily bars and calculating ATR/SMA levels…</p>';
+        if (card) card.classList.remove('hidden');
+        try {
+          await ensureDerived(s, { force: !!force });
+          applyDerivedLevels(s);
+          renderDerivedBlock(s);
+          refreshCurrentView();
+          if (state.activeTicker) openDrawer(s.ticker);
+        } catch (e) {
+          s.derived = { valid: false, reason: e.message || 'Daily bars unavailable', asOf: null, bars: 0 };
+          applyDerivedLevels(s);
+          renderDerivedBlock(s);
+          showToast('Derived levels unavailable: ' + (e.message || 'fetch error'));
+        }
+      }
+
+      function initDataEngine() {
+        applyCached();
+        ALL_STOCKS.forEach(s => {
+          if (derivedCache[s.ticker]) s.derived = derivedCache[s.ticker];
+        });
+        applyAllDerived();
+        wireDataUI();
+        const fetchBtn = document.getElementById('detail-fetch-live');
+        if (fetchBtn) fetchBtn.addEventListener('click', loadExtrasForActive);
+        const derivedBtn = document.getElementById('detail-derived-refresh');
+        if (derivedBtn) derivedBtn.addEventListener('click', () => refreshActiveDerived(true));
+        updateDataUI();
+        updateDerivedToggleUI();
+        scheduleAuto();
+        if (hasApiKey()) {
+          const staleMin = Number(dataCfg.autoMin) > 0 ? Number(dataCfg.autoMin) : 15;
+          const stale = !lastRefreshAt || (Date.now() - new Date(lastRefreshAt).getTime()) > staleMin * 60000;
+          if (stale) setTimeout(() => refreshAll({ auto: true }), 900);
+        }
+      }
+
+      // =====================================================================
       // 3. STATE & CHART INSTANCES
       // =====================================================================
       const state = {
@@ -962,10 +2296,10 @@
                 </div>
               </td>
               <td class="py-3.5 px-3"><span class="px-2 py-0.5 text-[11px] font-medium rounded-full bg-slate-800 text-slate-300 border border-slate-700">${s.sector}</span></td>
-              <td class="py-3.5 px-3 text-right font-semibold text-white">${fmtPrice(s.price)}</td>
-              <td class="py-3.5 px-3 text-right text-indigo-300 text-xs font-medium">${fmtPrice(s.buyLow)}–${fmtPrice(s.buyHigh)}</td>
-              <td class="py-3.5 px-3 text-right font-semibold text-emerald-400">${fmtPrice(s.targetSell)}</td>
-              <td class="py-3.5 px-3 text-right font-medium text-rose-400">${fmtPrice(s.stopLoss)}</td>
+              <td class="py-3.5 px-3 text-right font-semibold text-white" title="${(s.live && s.live.at) ? 'Last update ' + new Date(s.live.at).toLocaleTimeString() : 'Sample data'}">${statusDot(s)}${fmtPrice(s.price)}</td>
+              <td class="py-3.5 px-3 text-xs font-medium">${buyZoneCell(s)}</td>
+              <td class="py-3.5 px-3 text-right font-semibold text-emerald-400" title="${targetTip(s)}">${fmtPrice(s.targetSell)}</td>
+              <td class="py-3.5 px-3 text-xs font-medium">${stopLossCell(s)}</td>
               <td class="py-3.5 px-3 text-right font-bold text-emerald-400">+${up.toFixed(1)}%</td>
               <td class="py-3.5 px-3">
                 <div class="flex items-center gap-2">
@@ -1002,14 +2336,14 @@
                   <p class="text-xs text-slate-400 mt-0.5">${s.name} • ${s.sector}</p>
                 </div>
                 <div class="text-right">
-                  <div class="text-base font-bold text-white">${fmtPrice(s.price)}</div>
+                  <div class="text-base font-bold text-white">${statusDot(s)}${fmtPrice(s.price)}</div>
                   <div class="text-xs font-bold text-emerald-400">+${up.toFixed(1)}% upside</div>
                 </div>
               </div>
               <div class="grid grid-cols-3 gap-2 text-[11px] bg-slate-950 border border-slate-800 rounded-xl p-2.5">
-                <div><span class="text-slate-500 block">Buy Zone</span><span class="font-semibold text-indigo-300">${fmtPrice(s.buyLow)}–${fmtPrice(s.buyHigh)}</span></div>
-                <div class="text-center"><span class="text-slate-500 block">Target</span><span class="font-semibold text-emerald-400">${fmtPrice(s.targetSell)}</span></div>
-                <div class="text-right"><span class="text-slate-500 block">Stop</span><span class="font-semibold text-rose-400">${fmtPrice(s.stopLoss)}</span></div>
+                <div><span class="text-slate-500 block">Buy Zone</span>${buyZoneCell(s, false)}</div>
+                <div class="text-center"><span class="text-slate-500 block">Target</span><span class="font-semibold text-emerald-400" title="${targetTip(s)}">${fmtPrice(s.targetSell)}</span></div>
+                <div class="text-right"><span class="text-slate-500 block">Stop</span>${stopLossCell(s, false)}</div>
               </div>
               <div class="flex items-center justify-between pt-1" data-stop="true">
                 <div class="flex items-center gap-2 text-xs text-slate-300">Score <strong class="text-violet-400">${s.growthScore}</strong></div>
@@ -1103,7 +2437,7 @@
                   label: item => [
                     `Tier: ${item.raw.tier}`,
                     `Revenue Growth YoY: +${item.raw.x}%`,
-                    `3–5Y Bull Upside: +${item.raw.y}%`
+                    `High-target upside: +${item.raw.y}%`
                   ]
                 }
               }
@@ -1115,7 +2449,7 @@
                 ticks: { color: '#94a3b8', callback: v => v + '%' }
               },
               y: {
-                title: { display: true, text: '3–5Y Bull Upside Potential (%)', color: '#94a3b8', font: { size: 11 } },
+                title: { display: true, text: 'High-Target Upside Potential (%)', color: '#94a3b8', font: { size: 11 } },
                 grid: { color: 'rgba(148,163,184,0.08)' },
                 ticks: { color: '#94a3b8', callback: v => v + '%' }
               }
@@ -1170,10 +2504,10 @@
                   <span class="text-[11px] text-slate-400">${s.sector}</span>
                 </div>
               </td>
-              <td class="py-3.5 px-3 text-right font-semibold text-white">${fmtPrice(s.price)}</td>
-              <td class="py-3.5 px-3 text-right text-indigo-300 text-xs font-medium">${fmtPrice(s.buyLow)}–${fmtPrice(s.buyHigh)}</td>
-              <td class="py-3.5 px-3 text-right text-slate-200 font-medium">${fmtPrice(s.targetSell)}</td>
-              <td class="py-3.5 px-3 text-right">
+              <td class="py-3.5 px-3 text-right font-semibold text-white" title="${(s.live && s.live.at) ? 'Last update ' + new Date(s.live.at).toLocaleTimeString() : 'Sample data'}">${statusDot(s)}${fmtPrice(s.price)}</td>
+              <td class="py-3.5 px-3 text-xs font-medium">${buyZoneCell(s)}</td>
+              <td class="py-3.5 px-3 text-right text-slate-200 font-medium" title="${targetTip(s)}">${fmtPrice(s.targetSell)}</td>
+              <td class="py-3.5 px-3 text-right" title="${s.targetLive ? 'Analyst highest target' : 'Illustrative bull case'}">
                 <div class="font-bold text-emerald-400">${fmtPrice(s.bullTarget)}</div>
                 <div class="text-[11px] text-emerald-500">+${bullUp.toFixed(0)}%</div>
               </td>
@@ -1205,14 +2539,14 @@
                   <p class="text-xs text-slate-400 mt-0.5">${s.name} • ${s.sector}</p>
                 </div>
                 <div class="text-right">
-                  <div class="text-base font-bold text-white">${fmtPrice(s.price)}</div>
-                  <div class="text-xs font-bold text-emerald-400">+${bullUp.toFixed(0)}% Bull</div>
+                  <div class="text-base font-bold text-white">${statusDot(s)}${fmtPrice(s.price)}</div>
+                  <div class="text-xs font-bold text-emerald-400">+${bullUp.toFixed(0)}% ${s.targetLive ? 'High' : 'Bull'}</div>
                 </div>
               </div>
               <div class="grid grid-cols-3 gap-2 text-[11px] bg-slate-950 border border-slate-800 rounded-xl p-2.5">
-                <div><span class="text-slate-500 block">Buy Zone</span><span class="font-semibold text-indigo-300">${fmtPrice(s.buyLow)}–${fmtPrice(s.buyHigh)}</span></div>
+                <div><span class="text-slate-500 block">Buy Zone</span>${buyZoneCell(s, false)}</div>
                 <div class="text-center"><span class="text-slate-500 block">Rev YoY</span><span class="font-semibold text-indigo-300">+${s.revGrowth.toFixed(1)}%</span></div>
-                <div class="text-right"><span class="text-slate-500 block">Bull Target</span><span class="font-bold text-emerald-400">${fmtPrice(s.bullTarget)}</span></div>
+                <div class="text-right"><span class="text-slate-500 block">${s.targetLive ? 'Analyst High' : 'Bull Target'}</span><span class="font-bold text-emerald-400" title="${targetTip(s)}">${fmtPrice(s.bullTarget)}</span></div>
               </div>
               <div class="flex items-center justify-between pt-1" data-stop="true">
                 <span class="text-xs text-slate-400">${s.marketCapLabel}</span>
@@ -1319,9 +2653,9 @@
           { label: 'Revenue Growth YoY', fn: s => `<span class="text-indigo-300 font-semibold">+${s.revGrowth.toFixed(1)}%</span>` },
           { label: 'P/E / Forward P/E', fn: s => s.peLabel },
           { label: 'Risk Level', fn: s => `<span class="px-2 py-0.5 text-[11px] font-semibold rounded-full border ${riskClasses(s.risk)}">${s.risk}</span>` },
-          { label: 'Buy Zone', fn: s => `<span class="text-indigo-300">${fmtPrice(s.buyLow)}–${fmtPrice(s.buyHigh)}</span>` },
-          { label: 'Target Sell Price', fn: s => `<span class="text-emerald-400 font-semibold">${fmtPrice(s.targetSell)}</span>` },
-          { label: 'Stop Loss', fn: s => `<span class="text-rose-400 font-semibold">${fmtPrice(s.stopLoss)}</span>` },
+          { label: 'Buy Zone', fn: s => buyZoneCell(s, false) },
+          { label: 'Target Sell Price', fn: s => `<span class="text-emerald-400 font-semibold" title="${escAttr(targetTip(s))}">${fmtPrice(s.targetSell)}</span>` },
+          { label: 'Stop Loss', fn: s => stopLossCell(s, false) },
           { label: 'Projected Upside %', fn: s => `<span class="text-emerald-400 font-bold">+${getUpsidePct(s).toFixed(1)}%</span>` }
         ];
 
@@ -1454,18 +2788,38 @@
         const canvas = document.getElementById('detail-price-chart');
         if (!canvas || typeof Chart === 'undefined') return;
 
-        const labels = ['M-11', 'M-10', 'M-9', 'M-8', 'M-7', 'M-6', 'M-5', 'M-4', 'M-3', 'M-2', 'M-1', 'Now', '+1M', '+2M', '+3M', '+4M', '+5M', '+6M'];
-        const histSeries = [...s.history, null, null, null, null, null, null];
+        // Build labels from however many historical closes we have (sample = 12 months;
+        // live provider candles may be weekly/monthly). Project 12 months to consensus.
+        const hist = Array.isArray(s.history) ? s.history : [];
+        const h = hist.length || 12;
+        const future = 12;
+        const labels = [];
+        for (let i = h - 1; i >= 1; i--) {
+          const di = h - 1 - i;
+          if (s.historyDates && s.historyDates[di]) {
+            const d = new Date(s.historyDates[di] * 1000);
+            labels.push(d.toLocaleString('en-US', { month: 'short' }));
+          } else {
+            labels.push('M-' + i);
+          }
+        }
+        labels.push('Now');
+        for (let i = 1; i <= future; i++) labels.push('+' + i + 'M');
 
-        const projSeries = new Array(11).fill(null);
+        const histSeries = [...hist, ...new Array(future).fill(null)];
+
+        const projSeries = new Array(Math.max(0, h - 1)).fill(null);
         projSeries.push(s.price);
-        for (let i = 1; i <= 6; i++) {
-          const t = i / 6;
+        for (let i = 1; i <= future; i++) {
+          const t = i / future;
           projSeries.push(Number((s.price + (s.targetSell - s.price) * t).toFixed(2)));
         }
 
-        const targetLine = new Array(labels.length).fill(s.targetSell);
-        const stopLine = new Array(labels.length).fill(s.stopLoss);
+        const totalLen = h + future;
+        const targetLine = new Array(totalLen).fill(s.targetSell);
+        const stopLine = new Array(totalLen).fill(s.stopLoss);
+        const buyLowLine = new Array(totalLen).fill(s.buyLow);
+        const buyHighLine = new Array(totalLen).fill(s.buyHigh);
 
         charts.detail = new Chart(canvas.getContext('2d'), {
           type: 'line',
@@ -1505,6 +2859,22 @@
                 borderColor: 'rgba(251, 113, 133, 0.45)',
                 borderWidth: 1.5,
                 borderDash: [3, 4],
+                pointRadius: 0
+              },
+              {
+                label: 'Buy Zone Low',
+                data: buyLowLine,
+                borderColor: 'rgba(129, 140, 248, 0.35)',
+                borderWidth: 1.2,
+                borderDash: [2, 5],
+                pointRadius: 0
+              },
+              {
+                label: 'Buy Zone High',
+                data: buyHighLine,
+                borderColor: 'rgba(129, 140, 248, 0.55)',
+                borderWidth: 1.2,
+                borderDash: [2, 5],
                 pointRadius: 0
               }
             ]
@@ -1556,6 +2926,8 @@
         document.getElementById('detail-risk').innerHTML = `<span class="px-2.5 py-0.5 text-xs font-semibold rounded-full border ${riskClasses(s.risk)}">${s.risk}</span>`;
         document.getElementById('detail-upside').textContent = `+${getUpsidePct(s).toFixed(1)}%`;
         document.getElementById('detail-thesis').textContent = s.thesis;
+        renderAnalystBlock(s);
+        renderDerivedBlock(s);
 
         // 52W Range Bar
         const rangePct = Math.max(0, Math.min(100, ((s.price - s.low52) / Math.max(0.01, s.high52 - s.low52)) * 100));
@@ -1565,17 +2937,22 @@
         document.getElementById('detail-52w-marker').style.left = `${rangePct}%`;
 
         // Price Ladder
+        const targetLabel = s.targetLive ? 'Consensus Target (12M)' : 'Target Sell Price';
+        const highLabel = s.targetLive ? 'Analyst High Target (12M)' : '3–5Y Bull Target';
+        const derivedActive = s.levelsSource === 'derived' && s.derived && s.derived.valid;
+        const buyLabel = `Buy Zone (${fmtPrice(s.buyLow)}–${fmtPrice(s.buyHigh)}) ${derivedActive ? 'D' : '*'}`;
+        const stopLabel = `Stop Loss ${derivedActive ? 'D' : '*'}`;
         const ladderItems = [
-          { label: 'Target Sell Price', val: s.targetSell, pct: ((s.targetSell - s.price) / s.price) * 100, cls: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300' },
-          { label: 'Current Price', val: s.price, pct: 0, cls: 'bg-slate-800 border-slate-600 text-white' },
-          { label: `Buy Zone (${fmtPrice(s.buyLow)}–${fmtPrice(s.buyHigh)})`, val: (s.buyLow + s.buyHigh) / 2, pct: (((s.buyLow + s.buyHigh) / 2 - s.price) / s.price) * 100, cls: 'bg-indigo-500/10 border-indigo-500/30 text-indigo-300' },
-          { label: 'Stop Loss', val: s.stopLoss, pct: ((s.stopLoss - s.price) / s.price) * 100, cls: 'bg-rose-500/10 border-rose-500/30 text-rose-300' }
+          { label: targetLabel, val: s.targetSell, pct: ((s.targetSell - s.price) / s.price) * 100, cls: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300', tip: targetTip(s) },
+          { label: 'Current Price', val: s.price, pct: 0, cls: 'bg-slate-800 border-slate-600 text-white', tip: s.live && s.live.at ? 'Last quote ' + new Date(s.live.at).toLocaleString() : 'Illustrative sample price' },
+          { label: buyLabel, val: (s.buyLow + s.buyHigh) / 2, pct: (((s.buyLow + s.buyHigh) / 2 - s.price) / s.price) * 100, cls: 'bg-indigo-500/10 border-indigo-500/30 text-indigo-300', tip: levelsTip(s, 'buy') },
+          { label: stopLabel, val: s.stopLoss, pct: ((s.stopLoss - s.price) / s.price) * 100, cls: 'bg-rose-500/10 border-rose-500/30 text-rose-300', tip: levelsTip(s, 'stop') }
         ];
-        if (s.group === 'screener') {
-          ladderItems.unshift({ label: '3–5Y Bull Target', val: s.bullTarget, pct: getBullUpsidePct(s), cls: 'bg-amber-500/10 border-amber-500/30 text-amber-300' });
+        if (s.group === 'screener' || s.targetLive) {
+          ladderItems.unshift({ label: highLabel, val: s.bullTarget, pct: getBullUpsidePct(s), cls: 'bg-amber-500/10 border-amber-500/30 text-amber-300' });
         }
         document.getElementById('detail-ladder').innerHTML = ladderItems.map(item => `
-          <div class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border ${item.cls}">
+          <div title="${escAttr(item.tip || '')}" class="flex items-center justify-between px-3.5 py-2.5 rounded-xl border ${item.cls}">
             <span class="font-medium">${item.label}</span>
             <div class="flex items-center gap-3">
               <span class="font-bold text-white">${fmtPrice(item.val)}</span>
@@ -1800,6 +3177,7 @@
 
       // Initial Boot
       updateBadges();
+      initDataEngine(); // applies cached live data, wires settings, schedules refresh
       renderF500();
     });
   </script>
