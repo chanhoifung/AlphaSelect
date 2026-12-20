@@ -194,9 +194,9 @@
                 <th class="py-3.5 pl-5 pr-2">Ticker / Company</th>
                 <th class="py-3.5 px-3">Sector</th>
                 <th class="py-3.5 px-3 text-right">Price</th>
-                <th class="py-3.5 px-3 text-right">Buy Zone</th>
-                <th class="py-3.5 px-3 text-right">Target Sell</th>
-                <th class="py-3.5 px-3 text-right">Stop Loss</th>
+                <th class="py-3.5 px-3 text-right" title="M = saved broker/manual level; D = OHLC-derived; * = illustrative model fallback. Hover a value for details.">Buy Zone</th>
+                <th class="py-3.5 px-3 text-right" title="Analyst consensus target when live data is available; otherwise model target.">Target Sell</th>
+                <th class="py-3.5 px-3 text-right" title="M = saved broker/manual stop; D = OHLC-derived stop; * = illustrative model fallback.">Stop Loss</th>
                 <th class="py-3.5 px-3 text-right">Upside %</th>
                 <th class="py-3.5 px-3">Growth Score</th>
                 <th class="py-3.5 px-3">Risk</th>
@@ -340,8 +340,8 @@
                 <th class="py-3.5 pl-5 pr-2">Ticker / Company</th>
                 <th class="py-3.5 px-3">Tier / Theme</th>
                 <th class="py-3.5 px-3 text-right">Price</th>
-                <th class="py-3.5 px-3 text-right">Buy Zone</th>
-                <th class="py-3.5 px-3 text-right">Target Sell</th>
+                <th class="py-3.5 px-3 text-right" title="M = saved broker/manual level; D = OHLC-derived; * = illustrative model fallback.">Buy Zone</th>
+                <th class="py-3.5 px-3 text-right" title="Analyst consensus target when live data is available; otherwise model target.">Target Sell</th>
                 <th class="py-3.5 px-3 text-right">3–5Y Bull Target</th>
                 <th class="py-3.5 px-3 text-right">Rev YoY</th>
                 <th class="py-3.5 px-3 text-right">Mkt Cap</th>
@@ -454,7 +454,7 @@
         <!-- Provider -->
         <div>
           <label class="block text-xs font-semibold text-slate-300 mb-2">Data provider</label>
-          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2">
             <label class="provider-opt cursor-pointer">
               <input type="radio" name="data-provider" value="finnhub" class="peer sr-only" />
               <span class="block text-center text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-700 bg-slate-950 text-slate-400 peer-checked:border-indigo-500 peer-checked:bg-indigo-500/15 peer-checked:text-indigo-300 transition-all">Finnhub <span class="block text-[10px] font-normal opacity-80 mt-0.5">Quotes · targets · growth</span></span>
@@ -462,6 +462,10 @@
             <label class="provider-opt cursor-pointer">
               <input type="radio" name="data-provider" value="alphavantage" class="peer sr-only" />
               <span class="block text-center text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-700 bg-slate-950 text-slate-400 peer-checked:border-indigo-500 peer-checked:bg-indigo-500/15 peer-checked:text-indigo-300 transition-all">Alpha Vantage <span class="block text-[10px] font-normal opacity-80 mt-0.5">Quotes · fundamentals</span></span>
+            </label>
+            <label class="provider-opt cursor-pointer">
+              <input type="radio" name="data-provider" value="fmp" class="peer sr-only" />
+              <span class="block text-center text-xs font-semibold px-3 py-2.5 rounded-xl border border-slate-700 bg-slate-950 text-slate-400 peer-checked:border-indigo-500 peer-checked:bg-indigo-500/15 peer-checked:text-indigo-300 transition-all">FMP <span class="block text-[10px] font-normal opacity-80 mt-0.5">Targets · estimates · OHLC</span></span>
             </label>
             <label class="provider-opt cursor-pointer">
               <input type="radio" name="data-provider" value="offline" class="peer sr-only" />
@@ -490,6 +494,16 @@
           <p class="text-[11px] text-slate-500">Free tier: ~25 requests/day. Bulk refresh loads quotes; fundamentals, estimates and 52-week data load on demand per stock. Analyst price targets are not provided by Alpha Vantage.</p>
         </div>
 
+        <!-- FMP key -->
+        <div id="cfg-fmp" class="space-y-1.5 hidden">
+          <div class="flex items-center justify-between gap-2">
+            <label for="cfg-fmp-key" class="text-xs font-semibold text-slate-300">Financial Modeling Prep API key</label>
+            <a href="https://site.financialmodelingprep.com/developer/docs" target="_blank" rel="noopener" class="text-[11px] text-indigo-400 hover:text-indigo-300">Get a key ↗</a>
+          </div>
+          <input id="cfg-fmp-key" type="password" autocomplete="off" placeholder="Paste your FMP API key" class="w-full bg-slate-950 border border-slate-800 focus:border-indigo-500 rounded-xl px-3 py-2.5 text-sm text-white placeholder-slate-600 outline-none transition-colors font-mono" />
+          <p class="text-[11px] text-slate-500">FMP supplies consensus high/low/median/average targets, analyst estimates, growth metrics, quotes and daily OHLC. It does not publish a standardized buy zone or stop loss.</p>
+        </div>
+
         <!-- Auto refresh -->
         <div class="flex items-center justify-between gap-3">
           <label for="cfg-automin" class="text-xs font-semibold text-slate-300">Auto-refresh</label>
@@ -515,6 +529,27 @@
           </span>
         </label>
 
+        <label for="cfg-manual" class="flex items-start gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 cursor-pointer">
+          <input id="cfg-manual" type="checkbox" class="mt-0.5 w-4 h-4 accent-emerald-500" />
+          <span>
+            <span class="block text-xs font-semibold text-slate-200">Use saved broker / manually published levels</span>
+            <span class="block text-[11px] leading-relaxed text-slate-500 mt-1">
+              When a broker report, analyst note or your own trading plan contains an explicit entry zone and stop, enter them in the stock drawer.
+              Saved levels take priority over derived technical levels and model values. They are labeled as broker/manual data, not analyst consensus.
+            </span>
+          </span>
+        </label>
+
+        <label for="cfg-ohlc-fallback" class="flex items-start gap-3 rounded-xl border border-slate-800 bg-slate-950/60 p-3.5 cursor-pointer">
+          <input id="cfg-ohlc-fallback" type="checkbox" class="mt-0.5 w-4 h-4 accent-indigo-500" />
+          <span>
+            <span class="block text-xs font-semibold text-slate-200">Try other configured providers for daily OHLC</span>
+            <span class="block text-[11px] leading-relaxed text-slate-500 mt-1">
+              If the selected provider returns insufficient bars or fails, the app can try another saved key (Finnhub, Alpha Vantage or FMP) before falling back to model levels.
+            </span>
+          </span>
+        </label>
+
         <!-- Status log -->
         <div id="data-log" class="hidden rounded-xl border border-slate-800 bg-slate-950 p-3 text-[11px] leading-relaxed text-slate-400 max-h-32 overflow-y-auto"></div>
 
@@ -523,10 +558,10 @@
           <p><strong class="text-slate-300">How fields are populated:</strong></p>
           <ul class="list-disc pl-4 space-y-1">
             <li><strong class="text-slate-300">Price / 52-week range / market cap / P/E:</strong> live provider quote &amp; fundamentals.</li>
-            <li><strong class="text-slate-300">Target sell &amp; high target:</strong> analyst consensus mean and highest target (Finnhub), with analyst count and as-of date. These are analyst opinions, not guarantees.</li>
+            <li><strong class="text-slate-300">Target sell &amp; high target:</strong> analyst consensus mean/median, high and low targets from Finnhub or FMP, with analyst count and as-of date when provided. These are analyst opinions, not guarantees.</li>
             <li><strong class="text-slate-300">Growth score:</strong> computed in-app from provider-reported revenue &amp; EPS growth (and forward revenue growth when available) on a transparent 0–100 scale — it is not a vendor rating.</li>
             <li><strong class="text-slate-300">Projection:</strong> a linear path from the live price to the consensus target; real historical closes replace the sample sparkline when available.</li>
-            <li><strong class="text-slate-300">Buy zone / stop loss:</strong> vendors do not publish standardized values. With derivation enabled, they are calculated from daily OHLC (ATR14, SMA20/50 and 20-day swing low) and shown with the formula, as-of date, bar count and model fallback. Otherwise the built-in model levels remain.</li>
+            <li><strong class="text-slate-300">Buy zone / stop loss:</strong> reputable data APIs generally do not publish standardized entry zones or stop losses. Saved broker/manual levels take priority; otherwise ATR/SMA-derived levels are used when enabled; model levels remain only as an explicitly labeled fallback. Analyst target low is a valuation scenario, not a stop loss.</li>
           </ul>
           <p class="text-slate-500">Keys are stored only in this browser's localStorage and sent directly to the provider. Data may be delayed and is for educational screening, not investment advice.</p>
         </div>
@@ -643,6 +678,40 @@
           <span class="text-[11px] text-slate-400">vs. Current Price</span>
         </div>
         <div id="detail-ladder" class="space-y-2 text-xs"></div>
+      </div>
+
+      <!-- Broker / manually published levels -->
+      <div id="detail-manual-card" class="bg-slate-900 border border-emerald-500/25 rounded-xl p-4 space-y-3">
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <h3 class="text-sm font-semibold text-white">Broker / Manual Entry &amp; Stop</h3>
+            <p class="text-[11px] text-slate-500 mt-0.5">Paste levels from a broker report, analyst note or your own trading plan. These are user-provided, not API-published consensus fields.</p>
+          </div>
+          <span id="manual-status" class="shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide bg-slate-800 text-slate-400">Not set</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+          <label class="block">
+            <span class="text-[10px] uppercase tracking-wide text-slate-500">Buy low</span>
+            <input id="manual-buy-low" type="number" min="0" step="0.01" inputmode="decimal" class="mt-1 w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-sm text-white outline-none focus:border-emerald-500" placeholder="e.g. 124.00" />
+          </label>
+          <label class="block">
+            <span class="text-[10px] uppercase tracking-wide text-slate-500">Buy high</span>
+            <input id="manual-buy-high" type="number" min="0" step="0.01" inputmode="decimal" class="mt-1 w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-sm text-white outline-none focus:border-emerald-500" placeholder="e.g. 135.00" />
+          </label>
+          <label class="block">
+            <span class="text-[10px] uppercase tracking-wide text-slate-500">Stop loss</span>
+            <input id="manual-stop" type="number" min="0" step="0.01" inputmode="decimal" class="mt-1 w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-sm text-white outline-none focus:border-rose-500" placeholder="e.g. 112.00" />
+          </label>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input id="manual-source" type="text" maxlength="120" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-emerald-500" placeholder="Source, e.g. Broker note / analyst report" />
+          <input id="manual-note" type="text" maxlength="240" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-2.5 py-2 text-xs text-white outline-none focus:border-emerald-500" placeholder="Optional note, date, thesis or expiry" />
+        </div>
+        <div id="manual-summary" class="hidden rounded-lg bg-slate-950/70 border border-slate-800 px-3 py-2 text-[11px] leading-relaxed text-slate-400"></div>
+        <div class="flex flex-wrap gap-2">
+          <button id="manual-save" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold border border-emerald-500/40 bg-emerald-500/10 text-emerald-300 hover:bg-emerald-500/20 transition-colors">Save levels</button>
+          <button id="manual-clear" type="button" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold border border-slate-700 bg-slate-800/60 text-slate-300 hover:bg-slate-700/60 transition-colors">Clear saved levels</button>
+        </div>
       </div>
 
       <!-- Derived technical levels -->
@@ -918,27 +987,48 @@
       const DATA_CFG_KEY = 'as500_data_config_v1';
       const DATA_CACHE_KEY = 'as500_quotes_cache_v1';
       const DERIVED_CACHE_KEY = 'as500_derived_levels_v1';
+      const MANUAL_CACHE_KEY = 'as500_manual_levels_v1';
 
       const dataCfg = Object.assign(
-        { provider: 'finnhub', finnhubKey: '', avKey: '', autoMin: 15, derived: false },
+        {
+          provider: 'finnhub', finnhubKey: '', avKey: '', fmpKey: '',
+          autoMin: 15, derived: false, useManual: true, ohlcFallback: true
+        },
         safeGetItem(DATA_CFG_KEY, {})
       );
       let dataCache = safeGetItem(DATA_CACHE_KEY, {}) || {};
       let derivedCache = safeGetItem(DERIVED_CACHE_KEY, {}) || {};
+      let manualCache = safeGetItem(MANUAL_CACHE_KEY, {}) || {};
       let lastRefreshAt = dataCache.__ts || null;
       let dataTimer = null;
       let dataBusy = false;
       let dataSeq = 0;
       let dataProgress = { done: 0, total: 0 };
 
-      function providerName() {
-        return dataCfg.provider === 'finnhub' ? 'Finnhub'
-          : dataCfg.provider === 'alphavantage' ? 'Alpha Vantage' : 'Sample';
+      function providerName(p) {
+        const provider = p || dataCfg.provider;
+        return provider === 'finnhub' ? 'Finnhub'
+          : provider === 'alphavantage' ? 'Alpha Vantage'
+          : provider === 'fmp' ? 'Financial Modeling Prep' : 'Sample';
       }
-      function hasApiKey() {
-        if (dataCfg.provider === 'finnhub') return !!String(dataCfg.finnhubKey || '').trim();
-        if (dataCfg.provider === 'alphavantage') return !!String(dataCfg.avKey || '').trim();
+      function hasApiKey(p) {
+        const provider = p || dataCfg.provider;
+        if (provider === 'finnhub') return !!String(dataCfg.finnhubKey || '').trim();
+        if (provider === 'alphavantage') return !!String(dataCfg.avKey || '').trim();
+        if (provider === 'fmp') return !!String(dataCfg.fmpKey || '').trim();
         return false;
+      }
+      function configuredOhlcProviders() {
+        const order = [];
+        if (dataCfg.ohlcFallback !== false) {
+          order.push(dataCfg.provider);
+          ['finnhub', 'alphavantage', 'fmp'].forEach(p => {
+            if (!order.includes(p)) order.push(p);
+          });
+        } else {
+          order.push(dataCfg.provider);
+        }
+        return order.filter(p => p !== 'offline' && hasApiKey(p));
       }
       function saveDataCfg() { safeSetItem(DATA_CFG_KEY, dataCfg); }
 
@@ -1084,6 +1174,27 @@
       function saveDerivedCache() {
         try { safeSetItem(DERIVED_CACHE_KEY, derivedCache); } catch (e) {}
       }
+      function saveManualCache() {
+        try { safeSetItem(MANUAL_CACHE_KEY, manualCache); } catch (e) {}
+      }
+      function normalizeManualLevels(m) {
+        if (!m || typeof m !== 'object') return null;
+        const buyLow = pickNum(m, ['buyLow']);
+        const buyHigh = pickNum(m, ['buyHigh']);
+        const stop = pickNum(m, ['stopLoss', 'stop']);
+        if (![buyLow, buyHigh, stop].every(isFinite)) return null;
+        if (buyLow <= 0 || buyHigh <= 0 || stop <= 0 || buyLow >= buyHigh || stop >= buyLow) return null;
+        return {
+          buyLow, buyHigh, stopLoss: stop,
+          note: String(m.note || '').trim().slice(0, 240),
+          source: String(m.source || 'Broker / manually published levels').trim().slice(0, 120),
+          updated: m.updated || new Date().toISOString()
+        };
+      }
+      function getManualLevels(s) {
+        if (!s || dataCfg.useManual === false) return null;
+        return normalizeManualLevels(manualCache[s.ticker]);
+      }
       function sma(values, n) {
         if (!values || values.length < n) return null;
         let sum = 0;
@@ -1117,7 +1228,7 @@
         for (let i = bars.length - n; i < bars.length; i++) min = Math.min(min, Number(bars[i].l));
         return isFinite(min) ? min : null;
       }
-      function computeDerived(bars, s) {
+      function computeDerived(bars, s, source) {
         const last = bars[bars.length - 1];
         const closes = bars.map(b => Number(b.c));
         const atr = atrWilder(bars, 14);
@@ -1167,7 +1278,7 @@
           valid: true,
           asOf: last.date,
           bars: bars.length,
-          source: dataCfg.provider === 'alphavantage' ? 'Alpha Vantage daily bars' : 'Finnhub daily candles',
+          source: source || providerName() + ' daily OHLC',
           price,
           atr,
           sma20, sma50, sma200, swingLow: swing,
@@ -1181,9 +1292,9 @@
         };
       }
 
-      async function fetchDailyBars(s) {
+      async function fetchBarsForProvider(s, provider) {
         const sym = encodeURIComponent(s.ticker);
-        if (dataCfg.provider === 'alphavantage') {
+        if (provider === 'alphavantage') {
           const key = encodeURIComponent(String(dataCfg.avKey || '').trim());
           const url = `https://www.alphavantage.co/query?function=TIME_SERIES_DAILY&symbol=${sym}&outputsize=compact&apikey=${key}`;
           const j = await httpJsonRetry(url);
@@ -1198,6 +1309,20 @@
             h: Number(ts[d]['2. high']),
             l: Number(ts[d]['3. low']),
             c: Number(ts[d]['4. close'])
+          })).filter(b => [b.o, b.h, b.l, b.c].every(isFinite));
+        }
+
+        if (provider === 'fmp') {
+          const key = encodeURIComponent(String(dataCfg.fmpKey || '').trim());
+          const url = `https://financialmodelingprep.com/api/v3/historical-price-full/${sym}?timeseries=250&apikey=${key}`;
+          const j = await httpJsonRetry(url);
+          if (j && j['Error Message']) throw new Error(j['Error Message']);
+          if (!j || !Array.isArray(j.historical) || !j.historical.length) {
+            throw new Error('No FMP daily history returned');
+          }
+          return j.historical.slice().reverse().slice(-120).map(r => ({
+            date: r.date,
+            o: Number(r.open), h: Number(r.high), l: Number(r.low), c: Number(r.close)
           })).filter(b => [b.o, b.h, b.l, b.c].every(isFinite));
         }
 
@@ -1220,6 +1345,31 @@
         return out.filter(b => [b.o, b.h, b.l, b.c].every(isFinite));
       }
 
+      async function fetchDailyBars(s) {
+        const providers = configuredOhlcProviders();
+        if (!providers.length) throw new Error('No configured OHLC provider key');
+        let lastError = null;
+        let lastBars = null;
+        let lastProvider = providers[0];
+        for (const provider of providers) {
+          try {
+            const bars = await fetchBarsForProvider(s, provider);
+            lastBars = bars;
+            lastProvider = provider;
+            if (bars.length >= 50) {
+              return { bars, source: providerName(provider) + ' daily OHLC' };
+            }
+            lastError = new Error(`Only ${bars.length} daily bars returned; at least 50 are needed`);
+          } catch (e) {
+            lastError = e;
+          }
+        }
+        if (lastBars && lastBars.length) {
+          return { bars: lastBars, source: providerName(lastProvider) + ' daily OHLC' };
+        }
+        throw lastError || new Error('Daily bars unavailable from configured providers');
+      }
+
       async function ensureDerived(s, opts) {
         opts = opts || {};
         const day = todayKey();
@@ -1231,8 +1381,8 @@
             return cached;
           }
         }
-        const bars = await fetchDailyBars(s);
-        const d = computeDerived(bars, s);
+        const result = await fetchDailyBars(s);
+        const d = computeDerived(result.bars, s, result.source);
         d.fetchedDay = day;
         d.fetchedAt = new Date().toISOString();
         s.derived = d;
@@ -1248,22 +1398,39 @@
           s.modelStopLoss = s.stopLoss;
         }
       }
+      function levelMetrics(s, buyLow, buyHigh, stop) {
+        const mid = (buyLow + buyHigh) / 2;
+        const riskPct = ((mid - stop) / mid) * 100;
+        const rewardPct = isFinite(s.targetSell) ? ((s.targetSell - mid) / mid) * 100 : null;
+        const position = isFinite(s.price) && s.price > 0
+          ? (s.price > buyHigh ? 'above' : s.price < buyLow ? 'below' : 'in')
+          : null;
+        return {
+          buyLow, buyHigh, stop, mid, riskPct, rewardPct,
+          rewardRisk: rewardPct == null || riskPct <= 0 ? null : rewardPct / riskPct,
+          targetForReward: s.targetSell,
+          targetLiveForReward: !!s.targetLive,
+          price: s.price,
+          position
+        };
+      }
       function refreshDerivedMetrics(s, d) {
         if (!d || !d.valid) return;
-        const mid = (d.buyLow + d.buyHigh) / 2;
-        d.mid = mid;
-        d.riskPct = ((mid - d.stop) / mid) * 100;
-        d.rewardPct = isFinite(s.targetSell) ? ((s.targetSell - mid) / mid) * 100 : null;
-        d.rewardRisk = d.rewardPct == null || d.riskPct <= 0 ? null : d.rewardPct / d.riskPct;
-        d.targetForReward = s.targetSell;
-        d.targetLiveForReward = !!s.targetLive;
-        if (isFinite(s.price) && s.price > 0) {
-          d.price = s.price;
-          d.position = s.price > d.buyHigh ? 'above' : s.price < d.buyLow ? 'below' : 'in';
-        }
+        Object.assign(d, levelMetrics(s, d.buyLow, d.buyHigh, d.stop));
       }
-      function applyDerivedLevels(s) {
+      function applyLevels(s) {
         stashModelLevels(s);
+        const manual = getManualLevels(s);
+        if (manual) {
+          s.manual = manual;
+          s.buyLow = manual.buyLow;
+          s.buyHigh = manual.buyHigh;
+          s.stopLoss = manual.stopLoss;
+          s.levelsSource = 'manual';
+          s.levelMetrics = levelMetrics(s, s.buyLow, s.buyHigh, s.stopLoss);
+          return;
+        }
+        s.manual = null;
         const d = s.derived;
         if (dataCfg.derived && d && d.valid) {
           refreshDerivedMetrics(s, d);
@@ -1271,13 +1438,16 @@
           s.buyHigh = d.buyHigh;
           s.stopLoss = d.stop;
           s.levelsSource = 'derived';
+          s.levelMetrics = d;
         } else {
           s.buyLow = s.modelBuyLow;
           s.buyHigh = s.modelBuyHigh;
           s.stopLoss = s.modelStopLoss;
           s.levelsSource = 'model';
+          s.levelMetrics = levelMetrics(s, s.buyLow, s.buyHigh, s.stopLoss);
         }
       }
+      function applyDerivedLevels(s) { applyLevels(s); }
       function applyAllDerived() {
         ALL_STOCKS.forEach(applyDerivedLevels);
       }
@@ -1506,6 +1676,175 @@
         return patch;
       }
 
+      // ---- FMP: quote, consensus target, growth, estimates and daily history ----
+      function fmpErrorMessage(v, fallback) {
+        if (v && typeof v === 'object' && v['Error Message']) return v['Error Message'];
+        if (v && typeof v === 'object' && v.message) return v.message;
+        return fallback || 'FMP request failed';
+      }
+      async function httpJsonAny(urls) {
+        let last = null;
+        for (const url of urls) {
+          try { return await httpJsonRetry(url); }
+          catch (e) { last = e; }
+        }
+        throw last || new Error('FMP request failed');
+      }
+      function monthlyHistoryFromFMP(bars) {
+        const byMonth = new Map();
+        bars.forEach(b => {
+          const ym = String(b.date || '').slice(0, 7);
+          if (!ym) return;
+          const existing = byMonth.get(ym);
+          if (!existing || b.date > existing.date) byMonth.set(ym, b);
+        });
+        return [...byMonth.values()]
+          .sort((a, b) => String(a.date).localeCompare(String(b.date)))
+          .slice(-12)
+          .map(b => ({
+          date: b.date,
+          close: Number(b.close != null ? b.close : b.c),
+          unix: Math.floor(new Date(b.date + 'T00:00:00Z').getTime() / 1000)
+        })).filter(b => isFinite(b.close) && isFinite(b.unix));
+      }
+      async function fetchFMP(s) {
+        const key = encodeURIComponent(String(dataCfg.fmpKey || '').trim());
+        const base = 'https://financialmodelingprep.com/api/v3';
+        const sym = encodeURIComponent(s.ticker);
+        const [qR, tR, gR] = await Promise.allSettled([
+          httpJsonRetry(`${base}/quote/${sym}?apikey=${key}`),
+          httpJsonAny([
+            `https://financialmodelingprep.com/stable/price-target-consensus?symbol=${sym}&apikey=${key}`,
+            `https://financialmodelingprep.com/api/v4/price-target-consensus?symbol=${sym}&apikey=${key}`
+          ]),
+          httpJsonRetry(`${base}/financial-growth/${sym}?limit=1&apikey=${key}`)
+        ]);
+        const now = new Date().toISOString();
+        const patch = { status: 'partial', provider: 'Financial Modeling Prep', at: now, meta: { provider: 'Financial Modeling Prep', at: now } };
+        let got = false;
+
+        if (qR.status === 'fulfilled') {
+          const q = Array.isArray(qR.value) ? qR.value[0] : null;
+          if (!q) {
+            const msg = fmpErrorMessage(qR.value, 'No FMP quote returned');
+            patch.error = msg;
+            patch.meta.error = msg;
+          } else {
+            const price = pickNum(q, ['price']);
+            const pc = pickNum(q, ['previousClose']);
+            if (price > 0) {
+              patch.price = price;
+              got = true;
+            }
+            if (pc != null && price > 0) patch.changePct = ((price - pc) / pc) * 100;
+            patch.prevClose = pc;
+            const mc = pickNum(q, ['marketCap']);
+            if (mc != null && mc > 0) patch.marketCapB = mc / 1e9;
+            const pe = pickNum(q, ['pe']);
+            if (pe != null && pe > 0) patch.peLabel = pe.toFixed(1) + 'x TTM';
+            patch.low52 = pickNum(q, ['yearLow', '52WeekLow']);
+            patch.high52 = pickNum(q, ['yearHigh', '52WeekHigh']);
+          }
+        }
+
+        if (tR.status === 'fulfilled') {
+          const t = Array.isArray(tR.value) ? tR.value[0] : null;
+          if (t) {
+            patch.targetMean = pickNum(t, ['targetConsensus', 'targetMean']);
+            patch.targetMedian = pickNum(t, ['targetMedian']);
+            patch.targetHigh = pickNum(t, ['targetHigh']);
+            patch.targetLow = pickNum(t, ['targetLow']);
+            patch.analysts = pickNum(t, ['analystCount', 'numberOfAnalysts', 'numberAnalysts']);
+            patch.targetUpdated = t.lastUpdated || t.updated || null;
+            patch.targetLive = patch.targetMean != null || patch.targetMedian != null;
+            if (patch.targetLive) got = true;
+          }
+        }
+
+        if (gR.status === 'fulfilled' && Array.isArray(gR.value) && gR.value[0]) {
+          const g = gR.value[0];
+          const rev = pickNum(g, ['revenueGrowth']);
+          const eps = pickNum(g, ['epsgrowth', 'epsGrowth']);
+          if (rev != null) patch.revGrowth = rev * 100;
+          if (eps != null) patch.epsGrowth = eps * 100;
+        }
+
+        if (!got) {
+          const reason = [qR, tR].find(r => r.status === 'rejected');
+          const msg = reason && reason.reason ? reason.reason.message
+            : (patch.error || 'No FMP data returned');
+          patch.status = 'error';
+          patch.error = msg;
+          patch.meta.error = msg;
+          return { patch, error: msg };
+        }
+        patch.status = patch.price != null && patch.targetLive ? 'live' : 'partial';
+        return { patch };
+      }
+
+      async function fetchFMPExtra(s) {
+        const key = encodeURIComponent(String(dataCfg.fmpKey || '').trim());
+        const base = 'https://financialmodelingprep.com/api/v3';
+        const sym = encodeURIComponent(s.ticker);
+        const [growthR, estR, histR] = await Promise.allSettled([
+          httpJsonRetry(`${base}/financial-growth/${sym}?limit=1&apikey=${key}`),
+          httpJsonAny([
+            `https://financialmodelingprep.com/stable/analyst-estimates?symbol=${sym}&period=annual&limit=4&apikey=${key}`,
+            `${base}/analyst-estimates/${sym}?limit=4&apikey=${key}`
+          ]),
+          httpJsonRetry(`${base}/historical-price-full/${sym}?timeseries=250&apikey=${key}`)
+        ]);
+        const patch = {
+          fundamentalsLoaded: true,
+          provider: 'Financial Modeling Prep',
+          meta: { provider: 'Financial Modeling Prep' }
+        };
+        if (growthR.status === 'fulfilled' && Array.isArray(growthR.value) && growthR.value[0]) {
+          const g = growthR.value[0];
+          const rev = pickNum(g, ['revenueGrowth']);
+          const eps = pickNum(g, ['epsgrowth', 'epsGrowth']);
+          if (rev != null) patch.revGrowth = rev * 100;
+          if (eps != null) patch.epsGrowth = eps * 100;
+        }
+        if (estR.status === 'fulfilled' && Array.isArray(estR.value) && estR.value.length) {
+          const rows = estR.value;
+          patch.estimates = rows.slice(0, 2).map(e => ({
+            fiscalYear: e.fiscalYear || (e.date ? String(e.date).slice(0, 4) : ''),
+            fiscalQuarter: e.fiscalQuarter || e.period || (e.date ? 'FY' : ''),
+            eps: pickNum(e, ['epsAvg', 'estimatedEpsAvg']),
+            epsLow: pickNum(e, ['epsLow', 'estimatedEpsLow']),
+            epsHigh: pickNum(e, ['epsHigh', 'estimatedEpsHigh']),
+            revenue: pickNum(e, ['revenueAvg', 'estimatedRevenueAvg']),
+            revenueLow: pickNum(e, ['revenueLow', 'estimatedRevenueLow']),
+            revenueHigh: pickNum(e, ['revenueHigh', 'estimatedRevenueHigh']),
+            analysts: pickNum(e, ['numAnalystsEps', 'numberOfAnalysts', 'numAnalystsRevenue'])
+          }));
+          const current = rows.find(e => {
+            const year = Number(e.fiscalYear) || (e.date ? new Date(e.date).getFullYear() : NaN);
+            return Number.isFinite(year) && year >= new Date().getFullYear();
+          }) || rows[0];
+          const next = rows.find(e => {
+            const year = Number(e.fiscalYear) || (e.date ? new Date(e.date).getFullYear() : NaN);
+            const curYear = Number(current.fiscalYear) || (current.date ? new Date(current.date).getFullYear() : NaN);
+            return Number.isFinite(year) && Number.isFinite(curYear) && year > curYear;
+          });
+          const curRev = pickNum(current, ['revenueAvg', 'estimatedRevenueAvg']);
+          const nextRev = next ? pickNum(next, ['revenueAvg', 'estimatedRevenueAvg']) : null;
+          if (curRev > 0 && nextRev > 0) patch.fwdRevGrowth = ((nextRev / curRev) - 1) * 100;
+        }
+        if (histR.status === 'fulfilled' && histR.value && Array.isArray(histR.value.historical)) {
+          const monthly = monthlyHistoryFromFMP(histR.value.historical);
+          if (monthly.length) {
+            patch.history = monthly.map(m => m.close);
+            patch.historyDates = monthly.map(m => m.unix);
+          }
+        }
+        if (growthR.status === 'rejected' && estR.status === 'rejected' && histR.status === 'rejected') {
+          patch.error = (growthR.reason && growthR.reason.message) || 'FMP details unavailable';
+        }
+        return patch;
+      }
+
       async function refreshAll(opts) {
         opts = opts || {};
         if (dataBusy) return;
@@ -1525,7 +1864,9 @@
           try {
             const res = dataCfg.provider === 'finnhub'
               ? await fetchFinnhub(s)
-              : await fetchAVQuote(s);
+              : dataCfg.provider === 'fmp'
+                ? await fetchFMP(s)
+                : await fetchAVQuote(s);
             applyLive(s, res.patch);
             if (res.error) errors.push(`${s.ticker}: ${res.error}`);
           } catch (e) {
@@ -1554,6 +1895,7 @@
 
         lastRefreshAt = new Date().toISOString();
         saveCache();
+        applyAllDerived();
         dataBusy = false;
         updateDataUI();
         refreshCurrentView();
@@ -1599,7 +1941,7 @@
           dotCls = 'bg-amber-400';
           pillCls = 'border-amber-500/40 text-amber-300';
           labelTxt = 'Sample';
-          bannerHtml = `<strong class="text-slate-200">Illustrative sample data:</strong> add a free ${dataCfg.provider === 'alphavantage' ? 'Alpha Vantage' : 'Finnhub'} API key in <strong class="text-slate-200">Data settings</strong> to load live quotes, analyst targets and fundamentals. Screening only — not financial advice.`;
+          bannerHtml = `<strong class="text-slate-200">Illustrative sample data:</strong> add a free ${providerName()} API key in <strong class="text-slate-200">Data settings</strong> to load live quotes, analyst targets and fundamentals. Screening only — not financial advice.`;
         } else if (lastRefreshAt) {
           const ok = c.live + c.partial;
           dotCls = c.error && ok === 0 ? 'bg-rose-400' : 'bg-emerald-400';
@@ -1652,12 +1994,18 @@
         document.querySelectorAll('input[name="data-provider"]').forEach(r => { r.checked = r.value === dataCfg.provider; });
         const fk = document.getElementById('cfg-finnhub-key');
         const ak = document.getElementById('cfg-av-key');
+        const fmpk = document.getElementById('cfg-fmp-key');
         if (fk) fk.value = dataCfg.finnhubKey || '';
         if (ak) ak.value = dataCfg.avKey || '';
+        if (fmpk) fmpk.value = dataCfg.fmpKey || '';
         const am = document.getElementById('cfg-automin');
         if (am) am.value = String(dataCfg.autoMin || 0);
         const dm = document.getElementById('cfg-derived');
         if (dm) dm.checked = !!dataCfg.derived;
+        const manual = document.getElementById('cfg-manual');
+        if (manual) manual.checked = dataCfg.useManual !== false;
+        const ohlc = document.getElementById('cfg-ohlc-fallback');
+        if (ohlc) ohlc.checked = dataCfg.ohlcFallback !== false;
         toggleProviderFields();
         m.classList.remove('hidden');
         m.classList.add('flex');
@@ -1672,8 +2020,10 @@
         p = p || dataCfg.provider;
         const f = document.getElementById('cfg-finnhub');
         const a = document.getElementById('cfg-av');
+        const fm = document.getElementById('cfg-fmp');
         if (f) f.classList.toggle('hidden', p !== 'finnhub');
         if (a) a.classList.toggle('hidden', p !== 'alphavantage');
+        if (fm) fm.classList.toggle('hidden', p !== 'fmp');
       }
       function appendDataLog(msg, kind) {
         const log = document.getElementById('data-log');
@@ -1713,8 +2063,11 @@
           if (checked) dataCfg.provider = checked.value;
           dataCfg.finnhubKey = (document.getElementById('cfg-finnhub-key') || {}).value || '';
           dataCfg.avKey = (document.getElementById('cfg-av-key') || {}).value || '';
+          dataCfg.fmpKey = (document.getElementById('cfg-fmp-key') || {}).value || '';
           dataCfg.autoMin = Number((document.getElementById('cfg-automin') || {}).value) || 0;
           dataCfg.derived = !!(document.getElementById('cfg-derived') || {}).checked;
+          dataCfg.useManual = !!(document.getElementById('cfg-manual') || {}).checked;
+          dataCfg.ohlcFallback = !!(document.getElementById('cfg-ohlc-fallback') || {}).checked;
           saveDataCfg();
           scheduleAuto();
           applyAllDerived();
@@ -1824,11 +2177,17 @@
         if (s.estimates && s.estimates.length) {
           estHtml = `<div class="rounded-lg bg-slate-950 border border-slate-800 p-2.5">
             <div class="text-[10px] uppercase tracking-wide text-slate-500 mb-1.5">Analyst estimates (next fiscal periods)</div>
-            <div class="space-y-1">${s.estimates.map(e => `
-              <div class="flex items-center justify-between text-[11px]">
-                <span class="text-slate-400">${e.fiscalQuarter || ''} ${e.fiscalYear || ''}</span>
-                <span class="text-slate-200">EPS ${e.eps != null ? '$' + Number(e.eps).toFixed(2) : '—'} · Rev ${e.revenue != null ? '$' + (e.revenue / 1e9).toFixed(1) + 'B' : '—'}</span>
-              </div>`).join('')}
+            <div class="space-y-1.5">${s.estimates.map(e => {
+              const epsRange = e.epsLow != null && e.epsHigh != null
+                ? ` <span class="text-slate-500">($${Number(e.epsLow).toFixed(2)}–$${Number(e.epsHigh).toFixed(2)})</span>` : '';
+              const revRange = e.revenueLow != null && e.revenueHigh != null
+                ? ` <span class="text-slate-500">($${(e.revenueLow / 1e9).toFixed(1)}–$${(e.revenueHigh / 1e9).toFixed(1)}B)</span>` : '';
+              return `
+              <div class="flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[11px]">
+                <span class="text-slate-400">${e.fiscalQuarter || ''} ${e.fiscalYear || ''}${e.analysts != null ? ` · ${e.analysts} analysts` : ''}</span>
+                <span class="text-slate-200">EPS ${e.eps != null ? '$' + Number(e.eps).toFixed(2) : '—'}${epsRange} · Rev ${e.revenue != null ? '$' + (e.revenue / 1e9).toFixed(1) + 'B' : '—'}${revRange}</span>
+              </div>`;
+            }).join('')}
             </div>
           </div>`;
         }
@@ -1838,7 +2197,7 @@
           ${ratings}
           ${compHtml}
           ${estHtml}
-          ${!s.targetLive ? '<p class="text-[10px] text-slate-500">* Illustrative / prior target. Connect Finnhub for consensus analyst targets.</p>' : ''}
+          ${!s.targetLive ? `<p class="text-[10px] text-slate-500">* Illustrative / prior target. ${dataCfg.provider === 'alphavantage' ? 'Alpha Vantage does not provide analyst price targets; use Finnhub or FMP.' : `Connect ${providerName()} for consensus analyst targets.`}</p>` : ''}
         `;
 
         if (asof) asof.textContent = s.targetUpdated ? `As of ${s.targetUpdated}` : (s.live && s.live.at ? new Date(s.live.at).toLocaleString() : '');
@@ -1852,13 +2211,16 @@
 
         const need = hasApiKey() && (
           (dataCfg.provider === 'finnhub' && (!s.ratings || !s.historyDates)) ||
-          (dataCfg.provider === 'alphavantage' && !s.fundamentalsLoaded)
+          (dataCfg.provider === 'alphavantage' && !s.fundamentalsLoaded) ||
+          (dataCfg.provider === 'fmp' && !s.fundamentalsLoaded)
         );
         if (fetchBtn) {
           fetchBtn.classList.toggle('hidden', !need);
           fetchBtn.disabled = false;
           const loaded = s.ratings || s.fundamentalsLoaded;
-          const loadLabel = dataCfg.provider === 'alphavantage' ? 'Load fundamentals & estimates' : 'Load ratings & history';
+          const loadLabel = dataCfg.provider === 'finnhub'
+            ? 'Load ratings & history'
+            : 'Load fundamentals & estimates';
           fetchBtn.textContent = loaded ? 'Reload details' : loadLabel;
         }
       }
@@ -1872,10 +2234,14 @@
         try {
           const patch = dataCfg.provider === 'alphavantage'
             ? await fetchAVFundamentals(s)
-            : await fetchFinnhubExtras(s);
+            : dataCfg.provider === 'fmp'
+              ? await fetchFMPExtra(s)
+              : await fetchFinnhubExtras(s);
           applyLive(s, patch);
+          applyLevels(s);
           saveCache();
           renderAnalystBlock(s);
+          renderManualBlock(s);
           if (dataCfg.derived && hasApiKey()) {
             try {
               await ensureDerived(s, { force: false });
@@ -1929,51 +2295,184 @@
           .replace(/&/g, '&amp;').replace(/"/g, '&quot;')
           .replace(/</g, '&lt;').replace(/>/g, '&gt;');
       }
+      function levelBadge(source) {
+        if (source === 'manual') {
+          return '<span title="Broker or manually published levels" class="ml-1 inline-flex items-center rounded px-1 py-px text-[9px] font-bold uppercase tracking-wide bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">M</span>';
+        }
+        if (source === 'derived') {
+          return '<span title="Derived from daily OHLC" class="ml-1 inline-flex items-center rounded px-1 py-px text-[9px] font-bold uppercase tracking-wide bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">D</span>';
+        }
+        return '<span title="Built-in illustrative model level" class="ml-1 text-slate-500">*</span>';
+      }
+      function shortLevelReason(s) {
+        if (s.levelsSource === 'manual') return 'broker/manual';
+        if (s.levelsSource === 'derived') return 'OHLC derived';
+        if (s.derived && !s.derived.valid) {
+          const reason = s.derived.reason || 'insufficient daily bars';
+          return reason.length > 46 ? reason.slice(0, 43) + '…' : reason;
+        }
+        if (s.derivedError) {
+          return s.derivedError.length > 46 ? s.derivedError.slice(0, 43) + '…' : s.derivedError;
+        }
+        return dataCfg.derived ? 'OHLC not loaded' : 'model fallback';
+      }
       function levelsTip(s, kind) {
-        const d = s.derived;
-        if (s.levelsSource === 'derived' && d && d.valid) {
+        const metric = s.levelMetrics || levelMetrics(s, s.buyLow, s.buyHigh, s.stopLoss);
+        const modelText = ` Built-in model fallback: ${fmtPrice(s.modelBuyLow)}–${fmtPrice(s.modelBuyHigh)} / stop ${fmtPrice(s.modelStopLoss)}.`;
+        const manual = s.manual || getManualLevels(s);
+        if (s.levelsSource === 'manual' && manual) {
+          const updated = manual.updated ? new Date(manual.updated).toLocaleString() : 'unknown date';
+          const risk = isFinite(metric.riskPct) ? `risk ${metric.riskPct.toFixed(1)}% from zone midpoint` : 'risk unavailable';
+          const rr = isFinite(metric.rewardRisk) ? `reward/risk ${metric.rewardRisk.toFixed(2)}:1` : 'reward/risk unavailable';
+          const target = s.targetLive ? 'live consensus target' : 'model target';
+          const base = `Broker/manual levels · ${manual.source} · updated ${updated}. ` +
+            `Buy zone ${fmtPrice(manual.buyLow)}–${fmtPrice(manual.buyHigh)}, stop ${fmtPrice(manual.stopLoss)}; ${risk}; ${rr} using ${target}.` +
+            (manual.note ? ` Note: ${manual.note}.` : '');
+          return kind === 'stop'
+            ? base + ` Current position: ${metric.position || '—'}.` + modelText
+            : base + ` Current price is ${metric.position || '—'} the zone.` + modelText;
+        }
+        if (s.levelsSource === 'derived' && s.derived && s.derived.valid) {
+          const d = s.derived;
           const methodText = d.methods.map(m =>
             `${m.label}: support ${fmtPrice(m.support)}, zone ${fmtPrice(m.buyLow)}–${fmtPrice(m.buyHigh)}, stop ${fmtPrice(m.stop)}`
           ).join('; ');
           const base = `Derived from ${d.source} daily OHLC · ${d.bars} bars through ${d.asOf} · ATR14 ${d.atr.toFixed(2)}. ` +
             methodText + `. Consensus is the median of method values.`;
-          const model = ` Built-in model fallback: ${fmtPrice(s.modelBuyLow)}–${fmtPrice(s.modelBuyHigh)} / stop ${fmtPrice(s.modelStopLoss)}.`;
           if (kind === 'stop') {
-            return base + ` Consensus stop ${fmtPrice(d.stop)} (risk ${d.riskPct.toFixed(1)}% from zone midpoint; position: ${d.position}).` + model;
+            return base + ` Consensus stop ${fmtPrice(d.stop)} (risk ${d.riskPct.toFixed(1)}% from zone midpoint; position: ${d.position}).` + modelText;
           }
-          return base + ` Consensus buy zone ${fmtPrice(d.buyLow)}–${fmtPrice(d.buyHigh)}; current price is ${d.position} the zone.` + model;
+          return base + ` Consensus buy zone ${fmtPrice(d.buyLow)}–${fmtPrice(d.buyHigh)}; current price is ${d.position} the zone.` + modelText;
+        }
+        const savedManual = manualCache[s.ticker];
+        if (savedManual && dataCfg.useManual === false) {
+          return 'Saved broker/manual levels exist, but the Use saved broker levels setting is off. ' + modelText;
+        }
+        if (dataCfg.derived) {
+          const reason = s.derived && !s.derived.valid ? s.derived.reason : (s.derivedError || 'Daily OHLC has not been loaded yet.');
+          return `Derived levels unavailable: ${reason} Showing model levels. Vendors do not publish standardized buy zones or stops.`;
         }
         return kind === 'stop'
-          ? 'Model-defined stop loss. Vendors do not publish standardized stops; enable Derived levels for ATR/SMA-based values.'
-          : 'Model-defined buy zone. Vendors do not publish standardized buy zones; enable Derived levels for ATR/SMA-based values.';
-      }
-      function derivedBadge() {
-        return '<span title="Derived from daily OHLC" class="ml-1 inline-flex items-center rounded px-1 py-px text-[9px] font-bold uppercase tracking-wide bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">D</span>';
+          ? 'Model-defined stop loss. Vendors do not publish standardized stops; add broker levels or enable OHLC derivation.'
+          : 'Model-defined buy zone. Vendors do not publish standardized buy zones; add broker levels or enable OHLC derivation.';
       }
       function buyZoneCell(s, alignRight) {
         const tip = escAttr(levelsTip(s, 'buy'));
         const align = alignRight === false ? 'text-left' : 'text-right';
+        if (s.levelsSource === 'manual' && s.manual) {
+          const updated = s.manual.updated ? new Date(s.manual.updated).toLocaleDateString() : '';
+          return `<div class="leading-tight ${align}" title="${tip}">
+            <div class="font-semibold text-emerald-300 whitespace-nowrap">${fmtPrice(s.buyLow)}–${fmtPrice(s.buyHigh)}${levelBadge('manual')}</div>
+            <div class="text-[10px] text-slate-500 whitespace-nowrap">broker${updated ? ' · ' + updated : ''}</div>
+          </div>`;
+        }
         if (s.levelsSource === 'derived' && s.derived && s.derived.valid) {
           return `<div class="leading-tight ${align}" title="${tip}">
-            <div class="font-semibold text-indigo-300 whitespace-nowrap">${fmtPrice(s.buyLow)}–${fmtPrice(s.buyHigh)}${derivedBadge()}</div>
+            <div class="font-semibold text-indigo-300 whitespace-nowrap">${fmtPrice(s.buyLow)}–${fmtPrice(s.buyHigh)}${levelBadge('derived')}</div>
             <div class="text-[10px] text-slate-500 whitespace-nowrap">model ${fmtPrice(s.modelBuyLow)}–${fmtPrice(s.modelBuyHigh)}</div>
           </div>`;
         }
-        return `<span title="${tip}" class="font-semibold text-slate-200 whitespace-nowrap">${fmtPrice(s.buyLow)}–${fmtPrice(s.buyHigh)} <span class="text-slate-500">*</span></span>`;
+        return `<div class="leading-tight ${align}" title="${tip}">
+          <div class="font-semibold text-slate-200 whitespace-nowrap">${fmtPrice(s.buyLow)}–${fmtPrice(s.buyHigh)}${levelBadge('model')}</div>
+          <div class="text-[10px] text-amber-400/80 whitespace-nowrap">Model · ${escAttr(shortLevelReason(s))}</div>
+        </div>`;
       }
       function stopLossCell(s, alignRight) {
         const tip = escAttr(levelsTip(s, 'stop'));
         const align = alignRight === false ? 'text-left' : 'text-right';
+        if (s.levelsSource === 'manual' && s.manual) {
+          const updated = s.manual.updated ? new Date(s.manual.updated).toLocaleDateString() : '';
+          return `<div class="leading-tight ${align}" title="${tip}">
+            <div class="font-semibold text-emerald-300 whitespace-nowrap">${fmtPrice(s.stopLoss)}${levelBadge('manual')}</div>
+            <div class="text-[10px] text-slate-500 whitespace-nowrap">broker${updated ? ' · ' + updated : ''}</div>
+          </div>`;
+        }
         if (s.levelsSource === 'derived' && s.derived && s.derived.valid) {
           return `<div class="leading-tight ${align}" title="${tip}">
-            <div class="font-semibold text-rose-300 whitespace-nowrap">${fmtPrice(s.stopLoss)}${derivedBadge()}</div>
+            <div class="font-semibold text-rose-300 whitespace-nowrap">${fmtPrice(s.stopLoss)}${levelBadge('derived')}</div>
             <div class="text-[10px] text-slate-500 whitespace-nowrap">model ${fmtPrice(s.modelStopLoss)}</div>
           </div>`;
         }
-        return `<span title="${tip}" class="font-semibold text-rose-300 whitespace-nowrap">${fmtPrice(s.stopLoss)} <span class="text-slate-500">*</span></span>`;
+        return `<div class="leading-tight ${align}" title="${tip}">
+          <div class="font-semibold text-rose-300 whitespace-nowrap">${fmtPrice(s.stopLoss)}${levelBadge('model')}</div>
+          <div class="text-[10px] text-amber-400/80 whitespace-nowrap">Model · ${escAttr(shortLevelReason(s))}</div>
+        </div>`;
       }
       function positionLabel(pos) {
         return { above: 'above', in: 'inside', below: 'below' }[pos] || '—';
+      }
+      function renderManualBlock(s) {
+        const status = document.getElementById('manual-status');
+        const summary = document.getElementById('manual-summary');
+        if (!status || !summary) return;
+        const activeManual = getManualLevels(s);
+        const savedManual = normalizeManualLevels(manualCache[s.ticker]);
+        const m = activeManual || savedManual;
+        const setVal = (id, val) => { const el = document.getElementById(id); if (el && document.activeElement !== el) el.value = val ?? ''; };
+        setVal('manual-buy-low', m ? m.buyLow : '');
+        setVal('manual-buy-high', m ? m.buyHigh : '');
+        setVal('manual-stop', m ? m.stopLoss : '');
+        setVal('manual-source', m ? (m.source || '') : '');
+        setVal('manual-note', m ? (m.note || '') : '');
+        if (!dataCfg.useManual && savedManual) {
+          status.className = 'shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide bg-amber-500/15 text-amber-300 border border-amber-500/30';
+          status.textContent = 'Saved · off';
+        } else if (activeManual) {
+          status.className = 'shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide bg-emerald-500/15 text-emerald-300 border border-emerald-500/30';
+          status.textContent = 'Active';
+        } else {
+          status.className = 'shrink-0 rounded-full px-2.5 py-1 text-[10px] font-semibold uppercase tracking-wide bg-slate-800 text-slate-400';
+          status.textContent = 'Not set';
+        }
+        if (!m) {
+          summary.classList.add('hidden');
+          summary.innerHTML = '';
+          return;
+        }
+        const metric = levelMetrics(s, m.buyLow, m.buyHigh, m.stopLoss);
+        const updated = m.updated ? new Date(m.updated).toLocaleString() : 'unknown';
+        const target = s.targetLive ? `live target ${fmtPrice(s.targetSell)}` : `model target ${fmtPrice(s.targetSell)}`;
+        summary.classList.remove('hidden');
+        summary.innerHTML = `
+          <div class="text-slate-300"><strong>${fmtPrice(m.buyLow)}–${fmtPrice(m.buyHigh)}</strong> entry · <strong class="text-rose-300">${fmtPrice(m.stopLoss)}</strong> stop · risk ${metric.riskPct.toFixed(1)}% · reward/risk ${metric.rewardRisk == null ? '—' : metric.rewardRisk.toFixed(2) + ':1'}</div>
+          <div class="mt-1 text-slate-500">${escAttr(m.source || 'Manual entry')} · updated ${escAttr(updated)} · ${target}</div>
+          ${m.note ? `<div class="mt-1 text-slate-500">${escAttr(m.note)}</div>` : ''}
+          ${!activeManual ? '<div class="mt-1 text-amber-300">Saved, but hidden from table and calculations because Use saved broker levels is off.</div>' : ''}`;
+      }
+      function saveManualFromForm() {
+        const s = findStock(state.activeTicker);
+        if (!s) return;
+        const raw = {
+          buyLow: document.getElementById('manual-buy-low')?.value,
+          buyHigh: document.getElementById('manual-buy-high')?.value,
+          stopLoss: document.getElementById('manual-stop')?.value,
+          source: document.getElementById('manual-source')?.value,
+          note: document.getElementById('manual-note')?.value,
+          updated: new Date().toISOString()
+        };
+        const m = normalizeManualLevels(raw);
+        if (!m) {
+          showToast('Enter positive Buy Low, Buy High and Stop Loss values; Stop Loss must be below Buy Low.');
+          return;
+        }
+        manualCache[s.ticker] = m;
+        saveManualCache();
+        applyLevels(s);
+        renderManualBlock(s);
+        refreshCurrentView();
+        renderDetailChart(s);
+        showToast('Broker/manual levels saved for ' + s.ticker + '.');
+      }
+      function clearManualForActive() {
+        const s = findStock(state.activeTicker);
+        if (!s || !manualCache[s.ticker]) return;
+        delete manualCache[s.ticker];
+        saveManualCache();
+        applyLevels(s);
+        renderManualBlock(s);
+        refreshCurrentView();
+        renderDetailChart(s);
+        showToast('Saved manual levels cleared for ' + s.ticker + '.');
       }
       function renderDerivedBlock(s) {
         const card = document.getElementById('detail-derived-card');
@@ -1984,13 +2483,16 @@
           return;
         }
         card.classList.remove('hidden');
+        const manualBanner = s.levelsSource === 'manual'
+          ? `<p class="rounded-lg border border-emerald-500/30 bg-emerald-500/10 text-emerald-200 px-3 py-2 mb-3">Active broker/manual levels override the values below. This card remains a technical reference only.</p>`
+          : '';
         const d = s.derived;
         if (!d) {
-          body.innerHTML = `<p class="leading-relaxed">Daily OHLC levels are not loaded yet. ${hasApiKey() ? 'Use Recompute to calculate them.' : 'Add a provider key in Data Settings to calculate them.'} The built-in model levels remain active.</p>`;
+          body.innerHTML = `${manualBanner}<p class="leading-relaxed">Daily OHLC levels are not loaded yet. ${hasApiKey() ? 'Use Recompute to calculate them.' : 'Add a provider key in Data Settings to calculate them.'} The built-in model levels remain active.</p>`;
           return;
         }
         if (!d.valid) {
-          body.innerHTML = `
+          body.innerHTML = `${manualBanner}` + `
             <p class="text-amber-300 font-semibold">Insufficient daily-bar data</p>
             <p class="mt-1 leading-relaxed">${escAttr(d.reason || 'Derived levels are unavailable.')} ${d.bars ? `Received ${d.bars} bars through ${d.asOf || '—'}.` : ''}</p>
             <p class="mt-2 text-slate-500">Model fallback: buy zone ${fmtPrice(s.modelBuyLow)}–${fmtPrice(s.modelBuyHigh)}, stop ${fmtPrice(s.modelStopLoss)}.</p>`;
@@ -2005,7 +2507,7 @@
             <td class="py-2 pl-2 text-right text-rose-300">${fmtPrice(m.stop)}</td>
           </tr>`).join('');
         const trend = d.trend === 'uptrend' ? 'Above SMA200' : d.trend === 'downtrend' ? 'Below SMA200' : 'SMA200 unavailable';
-        body.innerHTML = `
+        body.innerHTML = `${manualBanner}
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
             <div class="rounded-lg bg-slate-950 border border-slate-800 p-2.5">
               <div class="text-[10px] uppercase tracking-wide text-slate-500">Consensus zone</div>
@@ -2080,6 +2582,10 @@
         if (fetchBtn) fetchBtn.addEventListener('click', loadExtrasForActive);
         const derivedBtn = document.getElementById('detail-derived-refresh');
         if (derivedBtn) derivedBtn.addEventListener('click', () => refreshActiveDerived(true));
+        const manualSave = document.getElementById('manual-save');
+        if (manualSave) manualSave.addEventListener('click', saveManualFromForm);
+        const manualClear = document.getElementById('manual-clear');
+        if (manualClear) manualClear.addEventListener('click', clearManualForActive);
         updateDataUI();
         updateDerivedToggleUI();
         scheduleAuto();
@@ -2927,6 +3433,7 @@
         document.getElementById('detail-upside').textContent = `+${getUpsidePct(s).toFixed(1)}%`;
         document.getElementById('detail-thesis').textContent = s.thesis;
         renderAnalystBlock(s);
+        renderManualBlock(s);
         renderDerivedBlock(s);
 
         // 52W Range Bar
@@ -2939,14 +3446,20 @@
         // Price Ladder
         const targetLabel = s.targetLive ? 'Consensus Target (12M)' : 'Target Sell Price';
         const highLabel = s.targetLive ? 'Analyst High Target (12M)' : '3–5Y Bull Target';
-        const derivedActive = s.levelsSource === 'derived' && s.derived && s.derived.valid;
-        const buyLabel = `Buy Zone (${fmtPrice(s.buyLow)}–${fmtPrice(s.buyHigh)}) ${derivedActive ? 'D' : '*'}`;
-        const stopLabel = `Stop Loss ${derivedActive ? 'D' : '*'}`;
+        const levelTag = s.levelsSource === 'manual' ? 'M' : s.levelsSource === 'derived' ? 'D' : '*';
+        const buyLabel = `Buy Zone (${fmtPrice(s.buyLow)}–${fmtPrice(s.buyHigh)}) ${levelTag}`;
+        const stopLabel = `Stop Loss ${levelTag}`;
+        const buyCls = s.levelsSource === 'manual'
+          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+          : 'bg-indigo-500/10 border-indigo-500/30 text-indigo-300';
+        const stopCls = s.levelsSource === 'manual'
+          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+          : 'bg-rose-500/10 border-rose-500/30 text-rose-300';
         const ladderItems = [
           { label: targetLabel, val: s.targetSell, pct: ((s.targetSell - s.price) / s.price) * 100, cls: 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300', tip: targetTip(s) },
           { label: 'Current Price', val: s.price, pct: 0, cls: 'bg-slate-800 border-slate-600 text-white', tip: s.live && s.live.at ? 'Last quote ' + new Date(s.live.at).toLocaleString() : 'Illustrative sample price' },
-          { label: buyLabel, val: (s.buyLow + s.buyHigh) / 2, pct: (((s.buyLow + s.buyHigh) / 2 - s.price) / s.price) * 100, cls: 'bg-indigo-500/10 border-indigo-500/30 text-indigo-300', tip: levelsTip(s, 'buy') },
-          { label: stopLabel, val: s.stopLoss, pct: ((s.stopLoss - s.price) / s.price) * 100, cls: 'bg-rose-500/10 border-rose-500/30 text-rose-300', tip: levelsTip(s, 'stop') }
+          { label: buyLabel, val: (s.buyLow + s.buyHigh) / 2, pct: (((s.buyLow + s.buyHigh) / 2 - s.price) / s.price) * 100, cls: buyCls, tip: levelsTip(s, 'buy') },
+          { label: stopLabel, val: s.stopLoss, pct: ((s.stopLoss - s.price) / s.price) * 100, cls: stopCls, tip: levelsTip(s, 'stop') }
         ];
         if (s.group === 'screener' || s.targetLive) {
           ladderItems.unshift({ label: highLabel, val: s.bullTarget, pct: getBullUpsidePct(s), cls: 'bg-amber-500/10 border-amber-500/30 text-amber-300' });
